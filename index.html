@@ -421,7 +421,7 @@ function draw(){
   ctx.fillStyle=light;ctx.fillRect(-8,10,6,5);ctx.fillRect(2,10,6,5);
   ctx.restore();
  }
- $("levelLabel").textContent=(mode==="online"?"أونلاين":"أوفلاين")+" • الشابتر "+s.chapter+" — "+s.chapterName+" • "+(level+1)+"/30;
+ $("levelLabel").textContent=(mode==="online"?"أونلاين":"أوفلاين")+" • الشابتر "+s.chapter+" — "+s.chapterName+" • "+(level+1)+"/30";
  return {pressed,s,all};
 }
 function loop(){
