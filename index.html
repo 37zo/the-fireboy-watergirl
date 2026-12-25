@@ -42,11 +42,11 @@ input{width:100%;border:1px solid #ffffff24;background:#090f1d;color:white;borde
 </section>
 <section id="offlineSetup" class="screen hidden">
  <div class="kicker">LOCAL MATCH</div><div class="logo" style="font-size:42px"><span>OFFLINE</span></div>
- <p class="sub">اكتب اسمَي المتنافسَين على هذا الجهاز.</p>
+ <p class="sub">العب ضد خصم يتحكم فيه الذكاء الاصطناعي.</p>
  <div class="panel">
-  <div class="field"><label class="fieldlabel" for="offlineOne">اسم اللاعب الأول</label><input id="offlineOne" maxlength="16" placeholder="اللاعب الأول"></div>
-  <div class="field"><label class="fieldlabel" for="offlineTwo">اسم اللاعب الثاني</label><input id="offlineTwo" maxlength="16" placeholder="اللاعب الثاني"></div>
-  <button class="primary" id="startOffline" style="width:100%">دخول ساحة المواجهة</button>
+  <div class="field"><label class="fieldlabel" for="offlineOne">اسمك في المباراة</label><input id="offlineOne" maxlength="16" placeholder="اسم اللاعب"></div>
+  <div class="field"><label class="fieldlabel" for="aiLevel">مستوى الذكاء الاصطناعي</label><select id="aiLevel" style="width:100%;padding:14px;border-radius:13px;background:#090f1d;color:white;border:1px solid #ffffff24"><option value="easy">سهل</option><option value="normal" selected>متوسط</option><option value="hard">صعب</option></select></div>
+  <button class="primary" id="startOffline" style="width:100%">العب ضد الذكاء الاصطناعي</button>
  </div><button class="backHome">رجوع</button>
 </section>
 <section id="online" class="screen hidden">
@@ -78,7 +78,7 @@ input{width:100%;border:1px solid #ffffff24;background:#090f1d;color:white;borde
   <div class="versus"><div><div class="avatar" style="background:linear-gradient(145deg,#ff9b72,#b72f58)">1</div><b id="matchOne">الأول</b></div><b>VS</b><div><div class="avatar" style="background:linear-gradient(145deg,#5cf0ed,#2854b5)">2</div><b id="matchTwo">الثاني</b></div></div>
   <div class="note" id="matchMode">تم تجهيز المباراة.</div>
   <div class="score">0 : 0</div>
-  <p class="sub">ساحة اللعب جاهزة — نضيف نوع التحدي وقوانينه في التعديل القادم.</p>
+  <p class="sub" id="matchDescription">ساحة اللعب جاهزة — نضيف نوع التحدي وقوانينه في التعديل القادم.</p>
  </div><button class="backHome">العودة للقائمة</button>
 </section>
 <script type="module">
@@ -128,7 +128,7 @@ $("goOffline").onclick=()=>{screen("offlineSetup");$("offlineOne").value=localSt
 $("editName").onclick=()=>{const n=cleanName(prompt("اكتب اسم اللاعب",localStorage.getItem("duel_name")||""));if(n){localStorage.setItem("duel_name",n);profile();}};
 $("createRoom").onclick=create;$("joinRoom").onclick=join;$("readyBtn").onclick=toggleReady;$("leaveRoom").onclick=leave;
 $("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(room);$("copyCode").textContent="تم نسخ الرمز ✓";}catch(e){$("lobbyStatus").textContent="انسخ الرمز يدويًا: "+room;}};
-$("startOffline").onclick=()=>{const a=cleanName($("offlineOne").value)||"اللاعب الأول",b=cleanName($("offlineTwo").value)||"اللاعب الثاني";localStorage.setItem("duel_name",a);$("matchOne").textContent=a;$("matchTwo").textContent=b;$("matchMode").textContent="مباراة أوفلاين · لاعبان على جهاز واحد";screen("match");profile();};
+$("startOffline").onclick=()=>{const a=cleanName($("offlineOne").value)||"اللاعب";localStorage.setItem("duel_name",a);$("matchOne").textContent=a;$("matchTwo").textContent="الذكاء الاصطناعي";$("matchMode").textContent="مباراة أوفلاين · ضد الذكاء الاصطناعي ("+({easy:"سهل",normal:"متوسط",hard:"صعب"}[$("aiLevel").value]||"متوسط")+")";$("matchDescription").textContent="أنت ضد خصم الكمبيوتر. لا تحتاج إلى إنترنت.";screen("match");profile();};
 document.querySelectorAll(".backHome").forEach(b=>b.onclick=()=>{stopListener();room="";slot=0;screen("home");profile();});
 $("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""));
 profile();
