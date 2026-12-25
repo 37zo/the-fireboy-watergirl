@@ -164,21 +164,24 @@ function makeStages(pack){
   const base=patterns[(step+biome)%patterns.length];
   const shift=((i*17+(pack==="online"?13:0))%31)-15;
   const platforms=base.map((p,j)=>[Math.max(45,Math.min(690,p[0]+(j%2?shift:-shift))),p[1]+((i+j*3)%3)*12,p[2]-(i%3)*7,18]);
-  const gapA=220+(i*37+(pack==="online"?29:0))%120,gapB=405+(i*29+(pack==="online"?47:0))%130;
-  const water=[[gapA,400,65+(i%3)*12,40]];
-  const lava=[[gapB,400,65+((i+1)%3)*12,40]];
+  const gapA=270+(i*37+(pack==="online"?29:0))%100,gapB=500+(i*29+(pack==="online"?47:0))%90;
+  const hazardStage=(step===3||step===7);
+  const water=hazardStage?[[gapA,400,65+(i%3)*12,40]]:[];
+  const lava=hazardStage?[[gapB,400,65+((i+1)%3)*12,40]]:[];
   if(step===2||step===4) platforms.push([330,205+(i%2)*18,115,16]);
   if(step===3) { water.push([535,400,55,40]); lava[0][0]=365; }
   if(step===4) { platforms.push([235,220,75,15],[520,220,75,15]); }
   const walls=[[0,440,800,40],[0,0,20,480],[780,0,20,480]];
   const plateX=650;
-  const doors=Array.from({length:1+(step%3)},(_,n)=>[300+n*155,300-(n%2)*55,24,140]);
+  const puzzleStage=(step===0||step===5);
+  const doorCount=puzzleStage?(step===5?2:1):0;
+  const doors=Array.from({length:doorCount},(_,n)=>[300+n*155,300-(n%2)*55,24,140]);
   const cleanPlatforms=platforms.filter(pr=>!doors.some(d=>pr[0]<d[0]+d[2]&&pr[0]+pr[2]>d[0]&&pr[1]<d[1]+d[3]&&pr[1]+pr[3]>d[1]));
   return {
    name:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome]+" • "+(step+1),chapter:biome+1,chapterName:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome],
    biome,pack,index:i,palette:pal,
    walls,platforms:cleanPlatforms,water,lava,
-   plate:[plateX,420,38,20],switches:Array.from({length:1+(step%3)},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors,spikes:step%2===0?[[45,420,55,20],[690,420,45,20]]:[[110,420,55,20]],cage:step%4===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
+   plate:[plateX,420,38,20],switches:Array.from({length:doorCount},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors,spikes:step===3||step===8?[[360,420,65,20]]:[],cage:step===0&&biome===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
    stars:5+(i%6),variant:(i+biome*3+(pack==="online"?7:0))%6
   };
  });
