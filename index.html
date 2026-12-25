@@ -194,7 +194,19 @@ s.s.forEach((v,i)=>{const [x,y,need]=v;const on=activated.has(i);ctx.fillStyle=o
 const gateOpen=activated.size===s.s.length;s.d.forEach(d=>{if(!gateOpen)block(d,"#a34f68");});
 const exit=s.exit;ctx.save();ctx.shadowColor=w.glow;ctx.shadowBlur=20;ctx.strokeStyle=w.glow;ctx.lineWidth=5;ctx.strokeRect(exit[0],exit[1],exit[2],exit[3]);ctx.fillStyle="#ffffff18";ctx.fillRect(exit[0]+5,exit[1]+5,exit[2]-10,exit[3]-10);ctx.restore();ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.fillText("EXIT",exit[0]-2,exit[1]-9);
 const all=current();s.s.forEach((v,i)=>{const [x,y,need]=v;const q=all[need];if(q&&rect(q,{x,y:y-12,w:40,h:28}))activated.add(i);});
-all.forEach((q,i)=>{if(!q)return;const fire=i===0,main=fire?"#ff713e":"#4acdf2",dark=fire?"#a82f2d":"#145b9d";ctx.save();ctx.translate(q.x+12,q.y+17);ctx.shadowColor=main;ctx.shadowBlur=15;ctx.fillStyle=dark;ctx.beginPath();ctx.roundRect(-12,-8,24,24,8);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=main;ctx.beginPath();ctx.roundRect(-10,-10,20,21,7);ctx.fill();ctx.fillStyle="#ffe1bd";ctx.beginPath();ctx.arc(0,-14,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=main;ctx.beginPath();ctx.moveTo(-8,-20);ctx.quadraticCurveTo(-14,-35,-2,-29);ctx.quadraticCurveTo(6,-39,10,-20);ctx.fill();ctx.fillStyle="#142033";ctx.fillRect(-4,-15,2,3);ctx.fillRect(3,-15,2,3);ctx.restore();});
+all.forEach((q,i)=>{if(!q)return;const fire=i===0,main=fire?"#ff713e":"#4acdf2",dark=fire?"#a82f2d":"#145b9d";ctx.save();ctx.translate(q.x+12,q.y+17);
+ctx.fillStyle="#050b16aa";ctx.beginPath();ctx.ellipse(1,17,15,4,0,0,Math.PI*2);ctx.fill();
+ctx.shadowColor=main;ctx.shadowBlur=22;
+const body=ctx.createLinearGradient(-12,-7,12,16);body.addColorStop(0,fire?"#ffd18a":"#d6fbff");body.addColorStop(.28,main);body.addColorStop(1,dark);
+ctx.fillStyle=body;ctx.beginPath();ctx.roundRect(-12,-7,24,24,8);ctx.fill();
+ctx.shadowBlur=0;ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.roundRect(-8,-5,5,17,3);ctx.fill();
+ctx.fillStyle=fire?"#ffe6c8":"#e7fcff";ctx.beginPath();ctx.ellipse(0,-14,9,10,0,0,Math.PI*2);ctx.fill();
+const head=ctx.createLinearGradient(-8,-23,8,-5);head.addColorStop(0,"#fff1d8");head.addColorStop(1,"#d69d75");ctx.fillStyle=head;ctx.beginPath();ctx.ellipse(0,-14,8,9,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#142033";ctx.beginPath();ctx.arc(-3,-15,1.3,0,Math.PI*2);ctx.arc(3,-15,1.3,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle="#8b4d43";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-11,2,0.15,Math.PI-.15);ctx.stroke();
+if(fire){ctx.fillStyle="#ffb24c";ctx.beginPath();ctx.moveTo(-8,-20);ctx.quadraticCurveTo(-15,-35,-3,-30);ctx.quadraticCurveTo(3,-41,10,-20);ctx.quadraticCurveTo(1,-24,-8,-20);ctx.fill();ctx.fillStyle="#fff0a8";ctx.beginPath();ctx.moveTo(-2,-22);ctx.quadraticCurveTo(-4,-31,3,-28);ctx.lineTo(3,-22);ctx.fill();}
+else{ctx.fillStyle="#b9f5ff";ctx.beginPath();ctx.moveTo(-8,-21);ctx.quadraticCurveTo(-15,-31,-7,-34);ctx.quadraticCurveTo(0,-40,8,-31);ctx.quadraticCurveTo(14,-25,7,-20);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffffaa";ctx.fillRect(-6,-27,12,2);}
+ctx.fillStyle=dark;ctx.fillRect(-10,12,7,5);ctx.fillRect(3,12,7,5);ctx.restore();});
 $("levelName").textContent="العالم "+(s.world+1)+" · "+s.name+" · "+(level+1)+"/30"+(mode==="online"?" · أونلاين":" · فردي");return all;}
 function finish(){if(level===29){localStorage.setItem("ember_best","30");toast("أسطورة! 🏆","أنهيت العوالم الثلاثة وجميع المراحل الثلاثين.","العودة",backHome);return;}level++;if(mode==="offline"){localStorage.setItem("ember_level",String(level));localStorage.setItem("ember_best",String(Math.max(level+1,Number(localStorage.getItem("ember_best")||0))));}if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(()=>{});activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}
 function loop(){if(!running)return;const s=stages[level],mine=mode==="offline"?players[active]:players[slot-1];const dir=(keys.right?1:0)-(keys.left?1:0);move(mine,dir,keys.jump,s,mode==="offline"?active:slot-1);if(mode==="online"&&Date.now()-lastSend>90){update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{x:mine.x,y:mine.y}).catch(()=>{});lastSend=Date.now();}const all=draw();
