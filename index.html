@@ -91,7 +91,7 @@ small{color:#aab8cf}
 <div id="top">
 <button onclick="backHome()">القائمة</button>
 <strong id="levelLabel">المرحلة 1</strong><small id="roomInfo" style="color:#ffe08a;font-size:12px"></small>
-<button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button>
+<button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button><button id="ownerJump" class="hidden" onclick="selectAnyStage()">اختيار مرحلة</button>
 </div>
 <div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
 <div id="controls">
@@ -185,7 +185,8 @@ const offlineLevels=makeStages("offline");
 const onlineLevels=makeStages("online");
 function stageList(){return mode==="online"?onlineLevels:offlineLevels;}
 
-function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";}
+function selectAnyStage(){if(!ownerMode)return;const v=Number(prompt("اختر رقم المرحلة من 1 إلى 30",String(level+1)));if(!Number.isInteger(v)||v<1||v>30)return;level=v-1;resetPlayers();}
+function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";$("ownerJump").classList.toggle("hidden",!ownerMode);}
 function showLeaderboard(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("fw_progress_")){const n=k.slice(12),p=JSON.parse(localStorage.getItem(k)||"{}");a.push({n,b:Math.max(Number(p.best)||0,Number(p.level)||0),c:Number(localStorage.getItem("fw_plays_"+n))||0});}}a.sort((x,y)=>y.b-x.b);alert("🏆 أفضل اللاعبين\n"+(a.length?a.slice(0,10).map((x,i)=>(i+1)+". "+x.n+" — المرحلة "+(x.b+1)+" — لعب "+x.c+" مرة").join("\n"):"لا يوجد لاعبين بعد"));}
 function ownerAccess(){const c=prompt("أدخل كود المالك");if(c===null)return;if(c!=="37204600"){alert("الكود غير صحيح");return}ownerMode=!ownerMode;localStorage.setItem("fw_owner_mode",ownerMode?"on":"off");if(!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر",p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=Math.max(0,Math.min(29,Number(p.level)||0));}updateProfile();alert(ownerMode?"تم تشغيل وضع المالك":"تم إيقاف وضع المالك والعودة لتقدمك");}
 function showOnline(){
@@ -323,28 +324,22 @@ active=1-active;
 function rect(a,b){
 return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 }
-function movePlayer(p,dir,jump,stage,spawnX){
-const speed=3.5;
-p.vx=dir*speed;
-if(jump&&p.ground){p.vy=-10;p.ground=false}
-p.vy=Math.min(p.vy+.48,11);
-p.x+=p.vx;
-for(const r of stage.walls.concat(stage.platforms)){
-if(rect(p,{x:r[0],y:r[1],w:r[2],h:r[3]})){
-if(p.vx>0)p.x=r[0]-p.w;
-if(p.vx<0)p.x=r[0]+r[2];
-}
-}
-p.y+=p.vy;p.ground=false;
-for(const r of stage.walls.concat(stage.platforms)){
-if(rect(p,{x:r[0],y:r[1],w:r[2],h:r[3]})){
-if(p.vy>0){p.y=r[1]-p.h;p.ground=true}
-if(p.vy<0)p.y=r[1]+r[3];
-p.vy=0;
-}
-}
-p.x=Math.max(20,Math.min(780-p.w,p.x));
-if(p.y>490){p.x=spawnX;p.y=380;p.vx=0;p.vy=0}
+function movePlayer(p,dir,jump,stage,spawnX,playerIndex){
+ const speed=3.35;
+ p.vx=dir*speed;
+ if(jump&&p.ground){p.vy=-10;p.ground=false}
+ p.vy=Math.min(p.vy+.48,11);
+ const solids=stage.walls.concat(stage.platforms);
+ const closed=stage.doors.slice(stageGate);
+ const collides=(x,y,r)=>x<r[0]+r[2]&&x+p.w>r[0]&&y<r[1]+r[3]&&y+p.h>r[1];
+ // حركة أفقية بخطوات صغيرة حتى لا تتجاوز الشخصية الجدار
+ let dx=p.vx,steps=Math.max(1,Math.ceil(Math.abs(dx)/3)),sx=dx/steps;
+ for(let k=0;k<steps;k++){p.x+=sx;let hit=false;for(const r of solids.concat(closed)){if(collides(p.x,p.y,r)){p.x-=sx;hit=true;break;}}if(hit)break;}
+ // حركة عمودية منفصلة مع تصادم أرضي وسقوف
+ let dy=p.vy,ys=Math.max(1,Math.ceil(Math.abs(dy)/3)),sy=dy/ys;p.ground=false;
+ for(let k=0;k<ys;k++){p.y+=sy;let hit=false;for(const r of solids){if(collides(p.x,p.y,r)){p.y-=sy;if(sy>0)p.ground=true;p.vy=0;hit=true;break;}}if(hit)break;}
+ p.x=Math.max(20,Math.min(780-p.w,p.x));
+ if(p.y>490){p.x=spawnX;p.y=380;p.vx=0;p.vy=0;}
 }
 function currentPlayers(){
 if(mode==="offline")return players;
@@ -446,7 +441,7 @@ for(let i=0;i<2;i++){
 const p=all[i];if(!p)continue;
 for(const h of hazards){
 if(rect(p,{x:h.r[0],y:h.r[1],w:h.r[2],h:h.r[3]})&&
-((h.type==="water"&&i===0)||(h.type==="lava"&&i===1))){
+((h.type==="water"&&i===0)||(h.type==="lava"&&i===1)||h.type==="spike")){
 if(mode==="offline"){players[i].x=i===0?65:110;players[i].y=380;players[i].vx=0;players[i].vy=0}
 else if(i===slot-1){controlled.x=slot===1?65:110;controlled.y=380;controlled.vx=0;controlled.vy=0}
 }
