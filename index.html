@@ -46,9 +46,9 @@ input{padding:14px;border-radius:10px;border:0;font-size:20px;text-align:center;
 #top button{padding:8px 12px;font-size:14px}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px}
 canvas{width:100%;height:100%;max-height:calc(100vw * .6);object-fit:contain;background:#18243b;border-radius:8px;touch-action:none}
-#controls{height:125px;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:8px}
+#controls{height:125px;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad{display:flex;gap:9px;direction:ltr}
-.ctrl{width:65px;height:60px;font-size:25px;background:#34445f;touch-action:none}
+.ctrl{width:65px;height:60px;font-size:25px;background:#34445f;touch-action:none;user-select:none;-webkit-user-select:none}
 .jump{background:#7854b8}
 .switch{background:#a34e32}
 #message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101522ed;padding:20px;border-radius:16px;text-align:center;z-index:5;min-width:220px}
@@ -162,15 +162,12 @@ function makeStages(pack){
  return Array.from({length:30},(_,i)=>{
   const biome=Math.floor(i/10),step=i%10,pal=palettes[(biome*2+(pack==="online"?2:0))%palettes.length];
   const base=patterns[(step+biome)%patterns.length];
-  const shift=((i*17+(pack==="online"?13:0))%31)-15;
-  const platforms=base.map((p,j)=>[Math.max(45,Math.min(690,p[0]+(j%2?shift:-shift))),p[1]+((i+j*3)%3)*12,p[2]-(i%3)*7,18]);
-  const gapA=270+(i*37+(pack==="online"?29:0))%100,gapB=500+(i*29+(pack==="online"?47:0))%90;
-  const hazardStage=(step===3||step===7);
-  const water=hazardStage?[[gapA,400,65+(i%3)*12,40]]:[];
-  const lava=hazardStage?[[gapB,400,65+((i+1)%3)*12,40]]:[];
-  if(step===2||step===4) platforms.push([330,205+(i%2)*18,115,16]);
-  if(step===3) { water.push([535,400,55,40]); lava[0][0]=365; }
-  if(step===4) { platforms.push([235,220,75,15],[520,220,75,15]); }
+  // تخطيط ثابت: نفس المرحلة لها نفس المنصات في كل مرة، أوفلاين وأونلاين.
+  const platforms=base.map(p=>[p[0],p[1],p[2],18]);
+  const water=step===3?[[270,400,78,40]]:step===7?[[410,400,82,40]]:[];
+  const lava=step===3?[[535,400,78,40]]:step===7?[[610,400,78,40]]:[];
+  if(step===2) platforms.push([330,205,115,16]);
+  if(step===4) platforms.push([235,220,75,15],[520,220,75,15]);
   const walls=[[0,440,800,40],[0,0,20,480],[780,0,20,480]];
   const plateX=650;
   const puzzleStage=(step===0||step===5);
@@ -181,7 +178,7 @@ function makeStages(pack){
    name:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome]+" • "+(step+1),chapter:biome+1,chapterName:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome],
    biome,pack,index:i,palette:pal,
    walls,platforms:cleanPlatforms,water,lava,
-   plate:[plateX,420,38,20],switches:Array.from({length:doorCount},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors,spikes:step===3||step===8?[[360,420,65,20]]:[],cage:step===0&&biome===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
+   plate:[plateX,420,38,20],switches:Array.from({length:doorCount},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors,spikes:step===8?[[390,420,65,20]]:[],cage:step===0&&biome===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
    stars:5+(i%6),variant:(i+biome*3+(pack==="online"?7:0))%6
   };
  });
@@ -496,10 +493,19 @@ if(mode==="offline"||slot===1)nextLevel();
 }
 animationFrame=requestAnimationFrame(loop);
 }
+// كل زر يحتفظ بحالته مستقلاً؛ يمكن ضغط الاتجاه والقفز معًا باللمس.
 document.querySelectorAll(".ctrl").forEach(btn=>{
-const k=btn.dataset.key;
-btn.addEventListener("pointerdown",e=>{e.preventDefault();if(btn.setPointerCapture)btn.setPointerCapture(e.pointerId);keys[k]=true});
-["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,e=>{keys[k]=false}));
+ const k=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(btn.setPointerCapture)btn.setPointerCapture(e.pointerId);
+  keys[k]=true;
+ });
+ const release=e=>{
+  e.preventDefault();
+  keys[k]=false;
+ };
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,release));
 });
 window.addEventListener("keydown",e=>{
 if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
