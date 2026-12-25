@@ -91,7 +91,7 @@ small{color:#aab8cf}
 <div id="top">
 <button onclick="backHome()">القائمة</button>
 <strong id="levelLabel">المرحلة 1</strong><small id="roomInfo" style="color:#ffe08a;font-size:12px"></small>
-<button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button><button id="ownerJump" class="hidden" onclick="selectAnyStage()">اختيار مرحلة</button>
+<button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button><button id="ownerJump" onclick="selectAnyStage()">اختيار مرحلة</button>
 </div>
 <div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
 <div id="controls">
@@ -172,11 +172,13 @@ function makeStages(pack){
   if(step===4) { platforms.push([235,220,75,15],[520,220,75,15]); }
   const walls=[[0,440,800,40],[0,0,20,480],[780,0,20,480]];
   const plateX=650;
+  const doors=Array.from({length:1+(step%3)},(_,n)=>[300+n*155,300-(n%2)*55,24,140]);
+  const cleanPlatforms=platforms.filter(pr=>!doors.some(d=>pr[0]<d[0]+d[2]&&pr[0]+pr[2]>d[0]&&pr[1]<d[1]+d[3]&&pr[1]+pr[3]>d[1]));
   return {
    name:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome]+" • "+(step+1),chapter:biome+1,chapterName:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome],
    biome,pack,index:i,palette:pal,
-   walls,platforms,water,lava,
-   plate:[plateX,420,38,20],switches:Array.from({length:1+(step%3)},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors:Array.from({length:1+(step%3)},(_,n)=>[300+n*155,300-(n%2)*55,24,140]),spikes:step%2===0?[[210,420,65,20],[500,420,55,20]]:[[365,420,90,20]],cage:step%4===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
+   walls,platforms:cleanPlatforms,water,lava,
+   plate:[plateX,420,38,20],switches:Array.from({length:1+(step%3)},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors,spikes:step%2===0?[[45,420,55,20],[690,420,45,20]]:[[110,420,55,20]],cage:step%4===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
    stars:5+(i%6),variant:(i+biome*3+(pack==="online"?7:0))%6
   };
  });
@@ -185,8 +187,8 @@ const offlineLevels=makeStages("offline");
 const onlineLevels=makeStages("online");
 function stageList(){return mode==="online"?onlineLevels:offlineLevels;}
 
-function selectAnyStage(){if(!ownerMode)return;const v=Number(prompt("اختر رقم المرحلة من 1 إلى 30",String(level+1)));if(!Number.isInteger(v)||v<1||v>30)return;level=v-1;resetPlayers();}
-function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";$("ownerJump").classList.toggle("hidden",!ownerMode);}
+function selectAnyStage(){const v=Number(prompt("اختر رقم المرحلة من 1 إلى 30",String(level+1)));if(!Number.isInteger(v)||v<1||v>30)return;level=v-1;resetPlayers();if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(()=>{});}
+function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";$("ownerJump").classList.remove("hidden");}
 function showLeaderboard(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("fw_progress_")){const n=k.slice(12),p=JSON.parse(localStorage.getItem(k)||"{}");a.push({n,b:Math.max(Number(p.best)||0,Number(p.level)||0),c:Number(localStorage.getItem("fw_plays_"+n))||0});}}a.sort((x,y)=>y.b-x.b);alert("🏆 أفضل اللاعبين\n"+(a.length?a.slice(0,10).map((x,i)=>(i+1)+". "+x.n+" — المرحلة "+(x.b+1)+" — لعب "+x.c+" مرة").join("\n"):"لا يوجد لاعبين بعد"));}
 function ownerAccess(){const c=prompt("أدخل كود المالك");if(c===null)return;if(c!=="37204600"){alert("الكود غير صحيح");return}ownerMode=!ownerMode;localStorage.setItem("fw_owner_mode",ownerMode?"on":"off");if(!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر",p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=Math.max(0,Math.min(29,Number(p.level)||0));}updateProfile();alert(ownerMode?"تم تشغيل وضع المالك":"تم إيقاف وضع المالك والعودة لتقدمك");}
 async function ensurePlayerName(){
@@ -253,10 +255,7 @@ gameRunning=true;animationFrame=requestAnimationFrame(loop);
 }
 function resetPlayers(){
 doorUnlocked=false;stageGate=0;switchesOn=[];cageOpen=false;
-players=[
-{x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false},
-{x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
-];
+players=[{x:level===0?580:65,y:level===0?370:380,vx:0,vy:0,w:25,h:34,ground:false},{x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false}];
 }
 function randomCode(){const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase()}
 async function createRoom(){
@@ -267,7 +266,7 @@ try{
 await ensureAuth();
 await set(ref(db,"rooms/"+room),{
 level:0,
-players:{one:{x:65,y:380,alive:true},two:null},
+players:{one:{x:580,y:370,alive:true},two:null},
 created:Date.now()
 });
 $("roomCode").value=room;
@@ -295,7 +294,7 @@ done=true;stop();resolve(d);
 },{onlyOnce:true});
 });
 slot=2;mode="online";
-await update(ref(db,"rooms/"+room+"/players"),{two:{x:110,y:380,alive:true,ready:false}});
+await update(ref(db,"rooms/"+room+"/players"),{two:{x:65,y:380,alive:true,ready:false}});
 showLobby();
 watchLobby();
 }catch(e){$("onlineStatus").textContent=e.message||"تعذر الدخول للغرفة"}
@@ -522,6 +521,7 @@ window.createRoom=createRoom;
 window.joinRoom=joinRoom;
 window.toggleReady=toggleReady;
 window.switchPlayer=switchPlayer;
+window.selectAnyStage=selectAnyStage;
 </script>
 </body>
 </html>
