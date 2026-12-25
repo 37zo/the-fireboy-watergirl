@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fire & Water Adventure</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial;overflow:hidden}
+button{border:0;border-radius:13px;padding:13px 18px;font-size:17px;font-weight:bold;color:white;background:#34445f}
+button:active{transform:scale(.94)}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;padding:20px;background:radial-gradient(circle,#263753,#101522)}
+h1{font-size:clamp(30px,8vw,52px);margin:0;text-align:center}
+p{color:#cbd5e1;text-align:center}
+input{padding:14px;border-radius:10px;border:0;font-size:20px;text-align:center;width:220px}
+.hidden{display:none!important}
+#game{display:none;position:absolute;inset:0;flex-direction:column;background:#101522}
+#top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;gap:5px}
+#top button{padding:8px 12px;font-size:14px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px}
+canvas{width:100%;height:100%;max-height:calc(100vw * .6);object-fit:contain;background:#18243b;border-radius:8px;touch-action:none}
+#controls{height:125px;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:8px}
+.pad{display:flex;gap:9px;direction:ltr}
+.ctrl{width:65px;height:60px;font-size:25px;background:#34445f;touch-action:none}
+.jump{background:#7854b8}
+.switch{background:#a34e32}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101522ed;padding:20px;border-radius:16px;text-align:center;z-index:5;min-width:220px}
+small{color:#aab8cf}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen">
+<h1>🔥 FIRE & WATER 💧</h1>
+<p>مغامرة النار والماء</p>
+<button onclick="startOffline()">اللعب بدون إنترنت</button>
+<button onclick="showOnline()">اللعب أونلاين</button>
+<small>العب بشخصيتين أو مع صديقك</small>
+</div>
+
+<div id="online" class="screen hidden">
+<h1>اللعب أونلاين 🌐</h1>
+<button onclick="createRoom()">إنشاء غرفة جديدة</button>
+<input id="roomCode" maxlength="5" placeholder="رمز الغرفة">
+<button onclick="joinRoom()">دخول الغرفة</button>
+<button onclick="backHome()">رجوع</button>
+<div id="onlineStatus"></div>
+</div>
+
+<div id="game">
+<div id="top">
+<button onclick="backHome()">القائمة</button>
+<strong id="levelLabel">المرحلة 1</strong>
+<button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button>
+</div>
+<div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
+<div id="controls">
+<div class="pad">
+<button class="ctrl" data-key="left">◀</button>
+<button class="ctrl" data-key="right">▶</button>
+</div>
+<button class="ctrl jump" data-key="jump">⬆</button>
+</div>
+</div>
+
+<div id="message" class="hidden">
+<h2 id="msgTitle"></h2>
+<p id="msgText"></p>
+<button id="msgButton">متابعة</button>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getDatabase,ref,set,update,onValue,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBq-oO1CzN2gbFi_xHqQonLc4JntrRCTV8",
+authDomain:"firewatergame-9a514.firebaseapp.com",
+databaseURL:"https://firewatergame-9a514-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"firewatergame-9a514",
+storageBucket:"firewatergame-9a514.firebasestorage.app",
+messagingSenderId:"1076537293222",
+appId:"1:1076537293222:web:8bbc2841db05ec2ff87767"
+};
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+
+const $=id=>document.getElementById(id);
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
+const W=800,H=480,T=40;
+let mode="offline",room="",slot=1,active=0,level=0,remote=null,roomData=null;
+let unsubscribe=null,sendTimer=0,gameRunning=false;
+let keys={left:false,right:false,jump:false};
+let players=[
+{x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false},
+{x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
+];
+let camera=0,notice="",noticeTime=0;
+
+const levels=[
+{
+name:"البداية",
+walls:[[0,440,800,40],[0,0,20,480],[780,0,20,480]],
+platforms:[[180,350,120,18],[350,290,120,18],[540,350,120,18]],
+water:[[300,400,90,40]],lava:[[450,400,90,40]],
+plate:[250,420,35,20],door:[690,330,25,110],exit:[730,380,35,60]
+},
+{
+name:"طريق الجسر",
+walls:[[0,440,800,40],[0,0,20,480],[780,0,20,480]],
+platforms:[[130,360,100,18],[280,300,100,18],[440,350,110,18],[590,290,100,18]],
+water:[[230,400,80,40]],lava:[[390,400,100,40]],
+plate:[550,420,35,20],door:[700,330,25,110],exit:[730,380,35,60]
+},
+{
+name:"الممرات",
+walls:[[0,440,800,40],[0,0,20,480],[780,0,20,480]],
+platforms:[[100,350,140,18],[310,350,140,18],[520,350,140,18],[250,250,120,18],[460,250,120,18]],
+water:[[240,400,100,40]],lava:[[440,400,100,40]],
+plate:[620,420,35,20],door:[700,330,25,110],exit:[730,380,35,60]
+},
+{
+name:"القفز العالي",
+walls:[[0,440,800,40],[0,0,20,480],[780,0,20,480]],
+platforms:[[100,370,100,18],[240,310,100,18],[380,250,100,18],[520,310,100,18],[650,370,80,18]],
+water:[[200,400,100,40]],lava:[[480,400,110,40]],
+plate:[610,420,35,20],door:[700,330,25,110],exit:[730,380,35,60]
+},
+{
+name:"الاختبار الأخير",
+walls:[[0,440,800,40],[0,0,20,480],[780,0,20,480]],
+platforms:[[130,350,100,18],[270,270,100,18],[420,350,100,18],[560,270,100,18]],
+water:[[230,400,90,40],[510,400,90,40]],
+lava:[[350,400,100,40]],
+plate:[630,420,35,20],door:[700,330,25,110],exit:[730,380,35,60]
+}
+];
+
+function showOnline(){
+$("home").classList.add("hidden");
+$("online").classList.remove("hidden");
+}
+function backHome(){
+gameRunning=false;
+if(unsubscribe){unsubscribe();unsubscribe=null}
+$("game").style.display="none";
+$("online").classList.add("hidden");
+$("home").classList.remove("hidden");
+if(mode==="online"&&room&&slot===1){
+remove(ref(db,"rooms/"+room)).catch(()=>{});
+}
+room="";remote=null;
+}
+function startOffline(){
+mode="offline";level=0;active=0;
+resetPlayers();
+$("home").classList.add("hidden");
+$("online").classList.add("hidden");
+$("game").style.display="flex";
+$("switchBtn").classList.remove("hidden");
+gameRunning=true;loop();
+}
+function resetPlayers(){
+players=[
+{x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false},
+{x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
+];
+}
+function randomCode(){return Math.random().toString(36).substring(2,7).toUpperCase()}
+async function createRoom(){
+$("onlineStatus").textContent="جاري إنشاء الغرفة...";
+room=randomCode();slot=1;mode="online";level=0;
+try{
+await set(ref(db,"rooms/"+room),{
+level:0,
+players:{one:{x:65,y:380,alive:true},two:null},
+created:Date.now()
+});
+$("roomCode").value=room;
+await enterGame();
+$("onlineStatus").textContent="رمز غرفتك: "+room+" — أرسله لصديقك";
+}catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة. تأكد من إعدادات قاعدة البيانات."}
+}
+async function joinRoom(){
+room=$("roomCode").value.trim().toUpperCase();
+if(room.length!==5){$("onlineStatus").textContent="اكتب رمزًا من 5 أحرف";return}
+$("onlineStatus").textContent="جاري البحث عن الغرفة...";
+try{
+const roomRef=ref(db,"rooms/"+room);
+await new Promise((resolve,reject)=>{
+let done=false;
+const stop=onValue(roomRef,s=>{
+if(done)return;
+if(!s.exists()){done=true;stop();reject(Error("الغرفة غير موجودة"));return}
+const d=s.val();
+if(d.players?.two){done=true;stop();reject(Error("الغرفة ممتلئة"));return}
+done=true;stop();resolve(d);
+},{onlyOnce:true});
+});
+slot=2;mode="online";
+await update(ref(db,"rooms/"+room+"/players"),{two:{x:110,y:380,alive:true}});
+await enterGame();
+}catch(e){$("onlineStatus").textContent=e.message||"تعذر الدخول للغرفة"}
+}
+async function enterGame(){
+level=0;resetPlayers();
+$("home").classList.add("hidden");
+$("online").classList.add("hidden");
+$("game").style.display="flex";
+$("switchBtn").classList.toggle("hidden",mode==="online");
+gameRunning=true;
+if(unsubscribe)unsubscribe();
+unsubscribe=onValue(ref(db,"rooms/"+room),s=>{
+if(!s.exists())return;
+roomData=s.val();
+level=roomData.level||0;
+remote=slot===1?roomData.players?.two:roomData.players?.one;
+});
+loop();
+}
+function switchPlayer(){
+if(mode==="online")return;
+active=1-active;
+}
+function rect(a,b){
+return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+}
+function movePlayer(p,dir,jump,stage){
+const speed=3.5;
+p.vx=dir*speed;
+if(jump&&p.ground){p.vy=-10;p.ground=false}
+p.vy=Math.min(p.vy+.48,11);
+p.x+=p.vx;
+for(const r of stage.walls.concat(stage.platforms)){
+if(rect(p,{x:r[0],y:r[1],w:r[2],h:r[3]})){
+if(p.vx>0)p.x=r[0]-p.w;
+if(p.vx<0)p.x=r[0]+r[2];
+}
+}
+p.y+=p.vy;p.ground=false;
+for(const r of stage.walls.concat(stage.platforms)){
+if(rect(p,{x:r[0],y:r[1],w:r[2],h:r[3]})){
+if(p.vy>0){p.y=r[1]-p.h;p.ground=true}
+if(p.vy<0)p.y=r[1]+r[3];
+p.vy=0;
+}
+}
+p.x=Math.max(20,Math.min(780-p.w,p.x));
+if(p.y>490){p.x=65;p.y=380;p.vy=0}
+}
+function currentPlayers(){
+if(mode==="offline")return players;
+let mine=players[slot-1];
+let other=remote?{x:remote.x,y:remote.y,w:25,h:34}:null;
+return slot===1?[mine,other]:[other,mine];
+}
+function sendPosition(){
+if(mode!=="online"||!room)return;
+const p=players[slot-1];
+const key=slot===1?"one":"two";
+update(ref(db,"rooms/"+room+"/players/"+key),{x:p.x,y:p.y,alive:true}).catch(()=>{});
+}
+function showMessage(title,text,button,action){
+$("msgTitle").textContent=title;
+$("msgText").textContent=text;
+$("msgButton").textContent=button;
+$("message").classList.remove("hidden");
+$("msgButton").onclick=()=>{$("message").classList.add("hidden");action()};
+}
+function nextLevel(){
+if(level>=levels.length-1){
+showMessage("فزت! 🏆","أنهيت جميع المراحل.","العودة للقائمة",backHome);
+return;
+}
+level++;
+if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level});
+resetPlayers();
+}
+function draw(){
+const s=levels[Math.min(level,levels.length-1)];
+ctx.clearRect(0,0,W,H);
+let bg=ctx.createLinearGradient(0,0,0,H);
+bg.addColorStop(0,"#172b4c");bg.addColorStop(1,"#24334b");
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(let i=0;i<30;i++){
+ctx.fillStyle="rgba(255,255,255,.25)";
+ctx.beginPath();ctx.arc((i*97)%800,(i*53)%250,1.5,0,Math.PI*2);ctx.fill();
+}
+function block(r,color){
+ctx.fillStyle=color;ctx.fillRect(...r);
+ctx.fillStyle="rgba(255,255,255,.12)";
+ctx.fillRect(r[0],r[1],r[2],4);
+}
+s.walls.forEach(r=>block(r,"#53647b"));
+s.platforms.forEach(r=>block(r,"#75879d"));
+s.water.forEach(r=>{
+ctx.fillStyle="#168bdb";ctx.fillRect(...r);
+ctx.fillStyle="#6bd9ff";ctx.fillRect(r[0],r[1],r[2],5);
+});
+s.lava.forEach(r=>{
+ctx.fillStyle="#c84b20";ctx.fillRect(...r);
+ctx.fillStyle="#ffb02e";ctx.fillRect(r[0],r[1],r[2],6);
+});
+const all=currentPlayers();
+const plate=s.plate;
+const pressed=all.some(p=>p&&rect(p,{x:plate[0],y:plate[1],w:plate[2],h:plate[3]}));
+block(plate,pressed?"#4ade80":"#b58a43");
+block(s.door,pressed?"#34445f":"#b44b4b");
+ctx.fillStyle="#f5d76e";ctx.fillRect(...s.exit);
+ctx.fillStyle="#fff";ctx.font="16px Arial";ctx.fillText("النهاية",715,365);
+for(let i=0;i<2;i++){
+const p=all[i];if(!p)continue;
+ctx.fillStyle=i===0?"#f27632":"#35c8ed";
+ctx.fillRect(p.x,p.y,p.w,p.h);
+ctx.fillStyle="#fff";ctx.fillRect(p.x+5,p.y+7,5,5);ctx.fillRect(p.x+16,p.y+7,5,5);
+ctx.fillStyle="#17202d";ctx.fillRect(p.x+7,p.y+9,2,2);ctx.fillRect(p.x+18,p.y+9,2,2);
+ctx.fillStyle=i===0?"#ffbd68":"#a3f2ff";
+ctx.fillRect(p.x+4,p.y-5,p.w-8,5);
+}
+$("levelLabel").textContent="المرحلة "+(level+1)+" - "+s.name;
+return {pressed,s,all};
+}
+function loop(){
+if(!gameRunning)return;
+const s=levels[Math.min(level,levels.length-1)];
+let controlled=mode==="offline"?players[active]:players[slot-1];
+const dir=(keys.right?1:0)-(keys.left?1:0);
+movePlayer(controlled,dir,keys.jump,s);
+if(mode==="online"&&Date.now()-sendTimer>80){sendPosition();sendTimer=Date.now()}
+const state=draw();
+const all=state.all;
+const hazards=[];
+s.water.forEach(r=>hazards.push({r,type:"water"}));
+s.lava.forEach(r=>hazards.push({r,type:"lava"}));
+for(let i=0;i<2;i++){
+const p=all[i];if(!p)continue;
+for(const h of hazards){
+if(rect(p,{x:h.r[0],y:h.r[1],w:h.r[2],h:h.r[3]})&&
+((h.type==="water"&&i===0)||(h.type==="lava"&&i===1))){
+if(mode==="offline"){players[i].x=i===0?65:110;players[i].y=380;players[i].vy=0}
+else{controlled.x=slot===1?65:110;controlled.y=380;controlled.vy=0}
+}
+}
+}
+const doorOpen=state.pressed;
+if(doorOpen&&all[0]&&all[1]){
+const exit={x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]};
+if(rect(all[0],exit)&&rect(all[1],exit)){
+if(mode==="offline"||slot===1)nextLevel();
+}
+}
+requestAnimationFrame(loop);
+}
+document.querySelectorAll(".ctrl").forEach(btn=>{
+const k=btn.dataset.key;
+btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,e=>{keys[k]=false}));
+});
+window.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+if(e.key==="ArrowUp"||e.key===" ")keys.jump=true;
+if(e.key==="Tab"&&mode==="offline"){e.preventDefault();switchPlayer()}
+});
+window.addEventListener("keyup",e=>{
+if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;
+});
+window.addEventListener("pagehide",()=>{
+if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});
+});
+window.startOffline=startOffline;
+window.showOnline=showOnline;
+window.backHome=backHome;
+window.createRoom=createRoom;
+window.joinRoom=joinRoom;
+window.switchPlayer=switchPlayer;
+</script>
+</body>
+</html>
