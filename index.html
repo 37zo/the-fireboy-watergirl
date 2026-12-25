@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090d18">
-<title>EMBER & TIDE — مغامرة النار والماء</title>
+<title>DUEL ARENA — ساحة التحدي</title>
 <style>
 :root{color-scheme:dark;--ink:#f4f3ed;--muted:#a9b3c5;--panel:#111a2b;--line:#ffffff20;--fire:#ff7849;--water:#55d5f3}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d17;color:var(--ink);font-family:Tahoma,Arial,sans-serif;touch-action:manipulation}
@@ -47,25 +47,25 @@ canvas{display:block;width:100%;height:100%;max-height:none;object-fit:contain;b
 </head>
 <body>
 <section id="home" class="screen">
- <div class="mark">A CO-OP PUZZLE ADVENTURE</div>
- <div class="brand"><em>EMBER</em> <span>&</span> <b>TIDE</b></div>
- <p class="tagline">النار والماء — طريقان، عقلان، وبوابة واحدة.</p>
+ <div class="mark">PLAYER VS PLAYER · 1V1</div>
+ <div class="brand"><em>DUEL</em> <span>⚔</span> <b>ARENA</b></div>
+ <p class="tagline">ساحة المواجهة — لاعب ضد لاعب.</p>
  <div class="panel" style="text-align:center">
-  <div style="font-size:14px;color:#c5d2e6">رحلة عبر ثلاثة عوالم</div>
-  <div style="font-size:25px;font-weight:900;margin:8px">30 مرحلة مصممة</div>
-  <div class="note">معبد الغابة · قصر الجليد · قلب البركان</div>
+  <div style="font-size:14px;color:#c5d2e6">اختر طريقة اللعب</div>
+  <div style="font-size:25px;font-weight:900;margin:8px">تحدّاك يبدأ الآن</div>
+  <div class="note">مباريات سريعة · غرف خاصة · أسماء لاعبين</div>
  </div>
  <div class="actions">
-  <button class="primary" onclick="startOffline()">ابدأ اللعب الفردي</button>
-  <button class="blue" onclick="showOnline()">العب مع صديق أونلاين</button>
-  <button onclick="showLevels()">اختيار المرحلة</button>
-  <button onclick="showScores()">سجل تقدمك</button>
+  <button class="primary" onclick="startOffline()">أوفلاين — لاعبان على جهاز واحد</button>
+  <button class="blue" onclick="showOnline()">أونلاين — تحدَّ صديقك</button>
+  <button onclick="changePlayerName()">تغيير اسم اللاعب</button>
+  <button onclick="showScores()">الإحصائيات</button>
  </div>
- <div class="note" id="profile">احفظ تقدمك على هذا الجهاز</div>
+ <div class="note" id="profile">اختر اسمك وابدأ التحدي</div>
 </section>
 <section id="online" class="screen hidden">
- <div class="brand" style="font-size:38px">CO-OP <b>ONLINE</b></div>
- <p class="tagline">أنشئ غرفة وشارك الرمز مع صديقك.</p>
+ <div class="brand" style="font-size:38px"><em>ONLINE</em> <b>1 VS 1</b></div>
+ <p class="tagline">أنشئ ساحة خاصة أو ادخل رمز صديقك.</p>
  <div class="panel">
   <button class="blue" style="width:100%" onclick="createRoom()">إنشاء غرفة</button>
   <div style="height:12px"></div>
@@ -77,11 +77,11 @@ canvas{display:block;width:100%;height:100%;max-height:none;object-fit:contain;b
  <button onclick="backHome()">رجوع</button>
 </section>
 <section id="lobby" class="screen hidden">
- <div class="brand" style="font-size:36px">استعدوا <em>للعب</em></div>
- <p class="tagline">كل لاعب يختار جاهز. تبدأ الجولة عندما يصبح الاثنان جاهزين.</p>
+ <div class="brand" style="font-size:36px">غرفة <em>المواجهة</em></div>
+ <p class="tagline">لا تبدأ المباراة إلا بعد اتصال اللاعبين واستعدادهما.</p>
  <div class="cards">
-  <div class="hero"><div class="portrait fireHero"></div><b>EMBER · النار</b><div id="oneState" class="note">بانتظار اللاعب</div></div>
-  <div class="hero"><div class="portrait waterHero"></div><b>TIDE · الماء</b><div id="twoState" class="note">بانتظار اللاعب</div></div>
+  <div class="hero"><div class="portrait fireHero"></div><b id="oneName">اللاعب الأول</b><div id="oneState" class="note">بانتظار اللاعب</div></div>
+  <div class="hero"><div class="portrait waterHero"></div><b id="twoName">اللاعب الثاني</b><div id="twoState" class="note">بانتظار اللاعب</div></div>
  </div>
  <div class="panel" style="text-align:center"><div id="lobbyCode" style="font-weight:bold;letter-spacing:2px"></div><button id="readyBtn" class="green" style="width:100%;margin-top:12px" onclick="toggleReady()">أنا جاهز</button></div>
  <button onclick="backHome()">إلغاء</button>
@@ -263,7 +263,7 @@ function profile(){const n=localStorage.getItem("fw_player_name")||"لاعب";co
 function toast(title,txt,btn,fn){$("toastTitle").textContent=title;$("toastText").textContent=txt;$("toastBtn").textContent=btn;$("toast").classList.remove("hidden");$("toastBtn").onclick=()=>{$("toast").classList.add("hidden");fn?.()};}
 async function authUser(){if(auth.currentUser)return auth.currentUser;return (await signInAnonymously(auth)).user;}
 async function playerName(){let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسم اللاعب");if(n===null)return false;n=n.trim().slice(0,18);if(!n){alert("اكتب اسمًا صحيحًا");return false;}try{const u=await authUser(),key=encodeURIComponent(n.normalize("NFC").toLowerCase()).replace(/\\./g,"%2E");const r=await runTransaction(ref(db,"playerNames/"+key),v=>v===null?{uid:u.uid,name:n}:v.uid===u.uid?v:undefined);if(r.snapshot.val()?.uid!==u.uid){alert("الاسم مستخدم، اختر اسمًا آخر من إعدادات المتصفح أو امسح الاسم المحفوظ.");return false;}localStorage.setItem("fw_player_name",n);profile();return true;}catch(e){alert("تعذر تسجيل الاسم. تأكد من تفعيل الدخول المجهول وقواعد Firebase.");return false;}}
-function showOnline(){$("online").classList.remove("hidden");$("home").classList.add("hidden");}
+function changePlayerName(){localStorage.removeItem("fw_player_name");playerName();}\nfunction showOnline(){$("online").classList.remove("hidden");$("home").classList.add("hidden");}
 function showLevels(){const v=Number(prompt("اكتب رقم المرحلة من 1 إلى 30"));if(Number.isInteger(v)&&v>=1&&v<=30){mode="offline";active=0;level=v-1;makePlayers();startGame();}}
 function showScores(){alert("أفضل مرحلة: "+(Number(localStorage.getItem("ember_best")||0))+"/30\nالتقدم محفوظ على هذا الجهاز.");}
 async function startOffline(){if(!await playerName())return;mode="offline";active=0;level=Math.max(0,Math.min(29,Number(localStorage.getItem("ember_level")||0)));makePlayers();startGame();}
@@ -304,14 +304,14 @@ function loop(){if(!running)return;const s=stages[level],mine=mode==="offline"?p
 for(let i=0;i<2;i++){const p=all[i];if(!p)continue;let reset=false;for(const h of s.h){const [x,y,w,hh,t]=h;if(rect(p,{x,y,w,h:hh})&&((t==="w"&&i===0)||(t==="l"&&i===1)))reset=true;}for(const t of s.traps){const [x,y,w,hh]=t;if(rect(p,{x,y,w,h:hh}))reset=true;}if(reset){const target=mode==="offline"?players[i]:(i===slot-1?mine:null);if(target){target.x=i===0&&level===0&&!activated.has(0)?622:45;target.y=395;target.vx=target.vy=0;}}}
 if(activated.size===s.s.length&&all[0]&&all[1]&&rect(all[0],{x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]})&&rect(all[1],{x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]})){if(mode==="offline"||slot===1)finish();}
 raf=requestAnimationFrame(loop);}
-async function createRoom(){if(!await playerName())return;$("onlineStatus").textContent="جاري إنشاء الغرفة…";room=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");slot=1;mode="online";level=0;try{await authUser();await set(ref(db,"rooms/"+room),{level:0,players:{one:{x:45,y:395,ready:false},two:null},created:Date.now()});$("roomCode").value=room;$("lobbyCode").textContent="رمز الغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة. تحقق من Firebase Authentication وRules.";}}
-async function joinRoom(){if(!await playerName())return;room=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(room)){$("onlineStatus").textContent="اكتب رمزًا من 6 أحرف.";return;}try{await authUser();const exists=await get(ref(db,"rooms/"+room));if(!exists.exists()||exists.val().players?.two){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}const r=await runTransaction(ref(db,"rooms/"+room+"/players/two"),v=>v===null?{x:85,y:395,ready:false}:undefined);if(!r.committed){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}slot=2;mode="online";$("lobbyCode").textContent="انضممت للغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر الدخول. تحقق من اتصال Firebase.";}}
-function enterLobby(){ready=false;started=false;show("lobby");$("readyBtn").textContent="أنا جاهز";if(unsub)unsub();unsub=onValue(ref(db,"rooms/"+room),snap=>{if(!snap.exists())return;roomData=snap.val();const a=roomData.players?.one,b=roomData.players?.two;$("oneState").textContent=a?(a.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب";$("twoState").textContent=b?(b.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب الآخر";if(a&&b&&a.ready&&b.ready&&!started){started=true;level=roomData.level||0;makePlayers();startGame();if(unsub){unsub();unsub=null;}unsub=onValue(ref(db,"rooms/"+room),s=>{if(!s.exists())return;roomData=s.val();remote=slot===1?roomData.players?.two:roomData.players?.one;if(Number(roomData.level)!==level){level=Number(roomData.level)||0;activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}});}});}
+async function createRoom(){if(!await playerName())return;$("onlineStatus").textContent="جاري إنشاء الغرفة…";room=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");slot=1;mode="online";level=0;try{await authUser();await set(ref(db,"rooms/"+room),{level:0,players:{one:{x:45,y:395,ready:false,name:localStorage.getItem("fw_player_name")||"اللاعب الأول"},two:null},created:Date.now()});$("roomCode").value=room;$("lobbyCode").textContent="رمز الغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة. تحقق من Firebase Authentication وRules.";}}
+async function joinRoom(){if(!await playerName())return;room=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(room)){$("onlineStatus").textContent="اكتب رمزًا من 6 أحرف.";return;}try{await authUser();const exists=await get(ref(db,"rooms/"+room));if(!exists.exists()||exists.val().players?.two){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}const r=await runTransaction(ref(db,"rooms/"+room+"/players/two"),v=>v===null?{x:85,y:395,ready:false,name:localStorage.getItem("fw_player_name")||"اللاعب الثاني"}:undefined);if(!r.committed){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}slot=2;mode="online";$("lobbyCode").textContent="انضممت للغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر الدخول. تحقق من اتصال Firebase.";}}
+function enterLobby(){ready=false;started=false;show("lobby");$("readyBtn").textContent="أنا جاهز";if(unsub)unsub();unsub=onValue(ref(db,"rooms/"+room),snap=>{if(!snap.exists())return;roomData=snap.val();const a=roomData.players?.one,b=roomData.players?.two;$("oneName").textContent=a?.name||"اللاعب الأول";$("twoName").textContent=b?.name||"اللاعب الثاني";$("oneState").textContent=a?(a.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب";$("twoState").textContent=b?(b.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب الآخر";if(a&&b&&a.ready&&b.ready&&!started){started=true;level=roomData.level||0;makePlayers();startGame();if(unsub){unsub();unsub=null;}unsub=onValue(ref(db,"rooms/"+room),s=>{if(!s.exists())return;roomData=s.val();remote=slot===1?roomData.players?.two:roomData.players?.one;if(Number(roomData.level)!==level){level=Number(roomData.level)||0;activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}});}});}
 async function toggleReady(){try{ready=!ready;$("readyBtn").textContent=ready?"إلغاء الجاهزية":"أنا جاهز";await update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{ready});}catch(e){$("lobbyCode").textContent="تعذر تحديث الجاهزية. تحقق من قواعد Firebase.";}}
 document.querySelectorAll(".ctrl").forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys[k]=true;};const up=e=>{e.preventDefault();keys[k]=false;};b.addEventListener("pointerdown",down);["pointerup","pointercancel","lostpointercapture"].forEach(t=>b.addEventListener(t,up));});
 addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;if(e.key==="ArrowRight"||e.key==="d")keys.right=true;if(e.key==="ArrowUp"||e.key===" ")keys.jump=true;if(e.key==="Tab"&&mode==="offline"){e.preventDefault();switchPlayer();}});
 addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;if(e.key==="ArrowRight"||e.key==="d")keys.right=false;if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;});
 addEventListener("pagehide",()=>{running=false;if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});});
-window.startOffline=startOffline;window.showOnline=showOnline;window.backHome=backHome;window.createRoom=createRoom;window.joinRoom=joinRoom;window.toggleReady=toggleReady;window.switchPlayer=switchPlayer;window.showLevels=showLevels;window.showScores=showScores;profile();
+window.startOffline=startOffline;window.showOnline=showOnline;window.backHome=backHome;window.createRoom=createRoom;window.joinRoom=joinRoom;window.toggleReady=toggleReady;window.switchPlayer=switchPlayer;window.showLevels=showLevels;window.showScores=showScores;window.changePlayerName=changePlayerName;profile();
 </script>
 </body></html>
