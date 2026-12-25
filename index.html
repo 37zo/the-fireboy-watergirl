@@ -111,7 +111,7 @@ small{color:#aab8cf}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getDatabase,ref,set,update,onValue,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {getDatabase,ref,set,update,onValue,remove,runTransaction} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig={
@@ -189,7 +189,34 @@ function selectAnyStage(){if(!ownerMode)return;const v=Number(prompt("اختر �
 function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";$("ownerJump").classList.toggle("hidden",!ownerMode);}
 function showLeaderboard(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("fw_progress_")){const n=k.slice(12),p=JSON.parse(localStorage.getItem(k)||"{}");a.push({n,b:Math.max(Number(p.best)||0,Number(p.level)||0),c:Number(localStorage.getItem("fw_plays_"+n))||0});}}a.sort((x,y)=>y.b-x.b);alert("🏆 أفضل اللاعبين\n"+(a.length?a.slice(0,10).map((x,i)=>(i+1)+". "+x.n+" — المرحلة "+(x.b+1)+" — لعب "+x.c+" مرة").join("\n"):"لا يوجد لاعبين بعد"));}
 function ownerAccess(){const c=prompt("أدخل كود المالك");if(c===null)return;if(c!=="37204600"){alert("الكود غير صحيح");return}ownerMode=!ownerMode;localStorage.setItem("fw_owner_mode",ownerMode?"on":"off");if(!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر",p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=Math.max(0,Math.min(29,Number(p.level)||0));}updateProfile();alert(ownerMode?"تم تشغيل وضع المالك":"تم إيقاف وضع المالك والعودة لتقدمك");}
-function ensurePlayerName(){let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسمك قبل اللعب");if(n===null)return false;n=n.trim().slice(0,18);if(!n){alert("اكتب اسمًا");return false}localStorage.setItem("fw_player_name",n);localStorage.setItem("fw_plays_"+n,String((Number(localStorage.getItem("fw_plays_"+n))||0)+1));updateProfile();return true;}
+async function ensurePlayerName(){
+ let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسمك — الاسم لازم يكون غير مستخدم");
+ if(n===null)return false;
+ while(true){
+  n=n.trim().replace(/\\s+/g," ").slice(0,18);
+  if(!n){alert("اكتب اسمًا");return false;}
+  try{
+   const user=await ensureAuth();
+   const key=encodeURIComponent(n.normalize("NFC").toLocaleLowerCase());
+   const claim=await runTransaction(ref(db,"playerNames/"+key),current=>{
+    if(current===null)return {uid:user.uid,name:n};
+    if(current.uid===user.uid)return current;
+    return;
+   });
+   const owner=claim.snapshot.val();
+   if(owner&&owner.uid===user.uid){
+    localStorage.setItem("fw_player_name",owner.name||n);
+    localStorage.setItem("fw_plays_"+(owner.name||n),String((Number(localStorage.getItem("fw_plays_"+(owner.name||n)))||0)+1));
+    updateProfile();return true;
+   }
+   n=prompt("هذا الاسم مستخدم من لاعب آخر. اختر اسمًا مختلفًا:");
+   if(n===null)return false;
+  }catch(e){
+   alert("ما قدرنا نتحقق من الاسم. تأكد من الإنترنت وتفعيل Firebase Rules للاسماء.");
+   return false;
+  }
+ }
+}
 function showOnline(){
 $("home").classList.add("hidden");
 $("online").classList.remove("hidden");
@@ -211,8 +238,9 @@ remove(ref(db,path)).catch(()=>{});
 if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;}
 room="";remote=null;roomData=null;lobbyReady=false;lobbyStarted=false;keys={left:false,right:false,jump:false};
 }
-function startOffline(){
-let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسمك قبل اللعب");if(n===null)return;n=n.trim().slice(0,18);if(!n){alert("اكتب اسمًا");return}localStorage.setItem("fw_player_name",n);let save=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=ownerMode?0:Math.max(0,Math.min(29,Number(save.level)||0));localStorage.setItem("fw_plays_"+n,String((Number(localStorage.getItem("fw_plays_"+n))||0)+1));updateProfile();
+async function startOffline(){
+if(!await ensurePlayerName())return;
+let n=localStorage.getItem("fw_player_name");let save=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=ownerMode?0:Math.max(0,Math.min(29,Number(save.level)||0));
 mode="offline";active=0;
 $("roomInfo").textContent="";
 $("lobby").classList.add("hidden");
@@ -232,7 +260,7 @@ players=[
 }
 function randomCode(){const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase()}
 async function createRoom(){
-if(!ensurePlayerName())return;
+if(!await ensurePlayerName())return;
 $("onlineStatus").textContent="جاري إنشاء الغرفة...";
 room=randomCode();slot=1;mode="online";level=0;
 try{
