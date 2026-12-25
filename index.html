@@ -161,9 +161,9 @@ function makeStages(pack){
  return Array.from({length:30},(_,i)=>{
   const biome=Math.floor(i/5),step=i%5,pal=palettes[(biome+(pack==="online"?2:0))%palettes.length];
   const base=patterns[(step+biome)%patterns.length];
-  const shift=((i*17+(pack==="online"?31:0))%31)-15;
+  const shift=((i*17+(pack==="online"?13:0))%31)-15;
   const platforms=base.map((p,j)=>[Math.max(45,Math.min(690,p[0]+(j%2?shift:-shift))),p[1]+((i+j*3)%3)*12,p[2]-(i%3)*7,18]);
-  const gapA=220+(i*37)%120,gapB=405+(i*29)%130;
+  const gapA=220+(i*37+(pack==="online"?29:0))%120,gapB=405+(i*29+(pack==="online"?47:0))%130;
   const water=[[gapA,400,65+(i%3)*12,40]];
   const lava=[[gapB,400,65+((i+1)%3)*12,40]];
   if(step===2||step===4) platforms.push([330,205+(i%2)*18,115,16]);
@@ -309,7 +309,7 @@ roomData=s.val();
 if((roomData.level||0)!==level){level=roomData.level||0;resetPlayers();}
 remote=slot===1?roomData.players?.two:roomData.players?.one;
 });
-loop();
+animationFrame=requestAnimationFrame(loop);
 }
 function switchPlayer(){
 if(mode==="online")return;
@@ -318,7 +318,7 @@ active=1-active;
 function rect(a,b){
 return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 }
-function movePlayer(p,dir,jump,stage){
+function movePlayer(p,dir,jump,stage,spawnX){
 const speed=3.5;
 p.vx=dir*speed;
 if(jump&&p.ground){p.vy=-10;p.ground=false}
@@ -339,7 +339,7 @@ p.vy=0;
 }
 }
 p.x=Math.max(20,Math.min(780-p.w,p.x));
-if(p.y>490){p.x=65;p.y=380;p.vy=0}
+if(p.y>490){p.x=spawnX;p.y=380;p.vx=0;p.vy=0}
 }
 function currentPlayers(){
 if(mode==="offline")return players;
@@ -424,7 +424,7 @@ if(!gameRunning)return;
 const s=stageList()[Math.min(level,stageList().length-1)];
 let controlled=mode==="offline"?players[active]:players[slot-1];
 const dir=(keys.right?1:0)-(keys.left?1:0);
-movePlayer(controlled,dir,keys.jump,s);
+movePlayer(controlled,dir,keys.jump,s,mode==="online"?(slot===1?65:110):(active===0?65:110));
 if(mode==="online"&&Date.now()-sendTimer>80){sendPosition();sendTimer=Date.now()}
 const state=draw();
 const all=state.all;
