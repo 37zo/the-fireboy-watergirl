@@ -35,7 +35,7 @@ input{width:100%;border:1px solid #ffffff24;background:#090f1d;color:white;borde
  <p class="sub">ساحة المواجهة<br>لاعب ضد لاعب — اختر طريقة اللعب.</p>
  <div class="actions">
   <button class="online" id="goOnline">أونلاين — العب مع صديق</button>
-  <button class="primary" id="goOffline">أوفلاين — لاعبان على جهاز واحد</button>
+  <button class="primary" id="goOffline">أوفلاين ضد آرثر</button>
   <button id="editName">تغيير اسمي</button>
  </div>
  <div class="note" id="profile"></div>
@@ -128,7 +128,7 @@ $("goOffline").onclick=()=>{screen("offlineSetup");$("offlineOne").value=localSt
 $("editName").onclick=()=>{const n=cleanName(prompt("اكتب اسم اللاعب",localStorage.getItem("duel_name")||""));if(n){localStorage.setItem("duel_name",n);profile();}};
 $("createRoom").onclick=create;$("joinRoom").onclick=join;$("readyBtn").onclick=toggleReady;$("leaveRoom").onclick=leave;
 $("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(room);$("copyCode").textContent="تم نسخ الرمز ✓";}catch(e){$("lobbyStatus").textContent="انسخ الرمز يدويًا: "+room;}};
-$("startOffline").onclick=()=>{const a=cleanName($("offlineOne").value)||"اللاعب";localStorage.setItem("duel_name",a);$("matchOne").textContent=a;$("matchTwo").textContent="الذكاء الاصطناعي";$("matchMode").textContent="مباراة أوفلاين · ضد الذكاء الاصطناعي ("+({easy:"سهل",normal:"متوسط",hard:"صعب"}[$("aiLevel").value]||"متوسط")+")";$("matchDescription").textContent="أنت ضد خصم الكمبيوتر. لا تحتاج إلى إنترنت.";screen("match");profile();};
+$("startOffline").onclick=()=>{const a=cleanName($("offlineOne").value)||"اللاعب";localStorage.setItem("duel_name",a);$("matchOne").textContent=a;$("matchTwo").textContent="آرثر";$("matchMode").textContent="مباراة أوفلاين · ضد آرثر ("+({easy:"سهل",normal:"متوسط",hard:"صعب"}[$("aiLevel").value]||"متوسط")+")";$("matchDescription").textContent="أنت ضد آرثر. لا تحتاج إلى إنترنت.";screen("match");profile();};
 document.querySelectorAll(".backHome").forEach(b=>b.onclick=()=>{stopListener();room="";slot=0;screen("home");profile();});
 $("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""));
 profile();
