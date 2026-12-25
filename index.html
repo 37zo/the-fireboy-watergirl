@@ -27,7 +27,14 @@ input{padding:14px;border-radius:10px;border:0;font-size:20px;text-align:center;
 #lobby{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px;background:radial-gradient(circle,#263753,#101522);z-index:4}
 #lobbyCards{display:flex;gap:14px;width:min(100%,520px);justify-content:center}
 .lobbyCard{flex:1;min-width:0;max-width:230px;background:linear-gradient(155deg,#263d62,#111d34);border:1px solid #8da7d566;border-radius:22px;padding:18px 8px;text-align:center;box-shadow:0 14px 32px #0006}
-.avatar{width:88px;height:110px;margin:8px auto 12px;border-radius:24px;position:relative;box-shadow:0 0 30px currentColor;transform:translateY(0)}
+.avatar{width:100px;height:116px;margin:8px auto 12px;border-radius:30px;position:relative;box-shadow:0 0 32px currentColor;transform:translateY(0);border:2px solid #ffffff55;overflow:hidden}
+.avatar:before{content:"";position:absolute;width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0d9,#ffd09a 68%,#bd795c);top:13px;left:27px;border:3px solid #fff9;z-index:2;box-shadow:0 4px 10px #0005}
+.avatar:after{content:"";position:absolute;width:66px;height:55px;border-radius:22px 22px 13px 13px;background:linear-gradient(145deg,#fff8,transparent 30%),inherit;bottom:5px;left:15px;border:3px solid #ffffff88;box-shadow:0 5px 12px #0005}
+.avatar.fire{background:radial-gradient(ellipse at 50% 20%,#ffdc84,#ff7c37 45%,#9e302d)}
+.avatar.water{background:radial-gradient(ellipse at 50% 20%,#d7ffff,#40cafa 45%,#1553a6)}
+.avatar.fire:after{background:linear-gradient(145deg,#ffcf85,#f15b2d 70%)}
+.avatar.water:after{background:linear-gradient(145deg,#e1ffff,#36bde9 70%)}
+.gameBadge{padding:9px 16px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff12;color:#e8efff;letter-spacing:.3px;box-shadow:0 6px 18px #0003}
 .avatar.fire{background:linear-gradient(#ffbd55,#e94c25);color:#ff7b32}
 .avatar.water{background:linear-gradient(#8cf0ff,#168bdb);color:#35c8ed}
 .avatar:before{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:#ffe0b0;top:13px;left:25px;border:4px solid rgba(255,255,255,.55)}
@@ -53,6 +60,7 @@ small{color:#aab8cf}
 <div id="home" class="screen">
 <h1>🔥 FIRE & WATER 💧</h1>
 <p>مغامرة النار والماء</p>
+<small class="gameBadge">✦ 60 مرحلة • 6 عوالم • مغامرتان ✦</small>
 <button onclick="startOffline()">اللعب بدون إنترنت</button>
 <button onclick="showOnline()">اللعب أونلاين</button>
 <small>العب بشخصيتين أو مع صديقك</small>
