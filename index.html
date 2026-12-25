@@ -1,136 +1,64 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090b14">
-<title>DUEL — ساحة المواجهة</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090d18"><title>DUEL ARENA</title>
 <style>
-:root{--bg:#090b14;--panel:#131827;--line:#ffffff18;--muted:#aab3c8;--cyan:#47d9e8;--pink:#ff557c;--gold:#ffcc70}
-*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#f7f8ff;font-family:Tahoma,Arial,sans-serif}
-body{min-height:100dvh;background:radial-gradient(ellipse at 50% -15%,#273453 0,transparent 55%),linear-gradient(145deg,#090b14,#11172a 65%,#090b14)}
-button,input{font:inherit}button{border:1px solid #ffffff20;border-radius:15px;padding:14px 18px;color:white;font-weight:900;background:linear-gradient(145deg,#303b57,#1b2439);cursor:pointer;box-shadow:0 9px 25px #0005}button:active{transform:scale(.98)}button:disabled{opacity:.45}
-input{width:100%;border:1px solid #ffffff24;background:#090f1d;color:white;border-radius:13px;padding:14px;text-align:center;outline:none;font-size:17px}input:focus{border-color:var(--cyan)}
-.screen{min-height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;padding:24px 16px}.hidden{display:none!important}
-.logo{font-size:clamp(44px,11vw,76px);font-weight:1000;letter-spacing:2px;line-height:1;text-align:center;text-shadow:0 8px 45px #000}.logo span:first-child{color:var(--cyan)}.logo span:last-child{color:var(--pink)}
-.kicker{border:1px solid #ffffff24;background:#ffffff09;border-radius:99px;padding:8px 14px;font-size:11px;letter-spacing:2px;color:#d9e4f6}
-.sub{color:var(--muted);text-align:center;margin:0;line-height:1.8}
-.panel{width:min(440px,100%);padding:20px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#1b2540eF,#111827f2);box-shadow:0 25px 80px #0007}
-.actions{width:min(360px,100%);display:grid;gap:11px}.primary{background:linear-gradient(120deg,#ff6685,#c63262)}.online{background:linear-gradient(120deg,#43dce7,#2873ba)}.good{background:linear-gradient(120deg,#39c99c,#197b68)}
-.note{font-size:12px;color:var(--muted);text-align:center;line-height:1.7}.fieldlabel{display:block;color:#d5dced;font-size:13px;margin:0 0 8px}.field{margin:12px 0}
-#status{min-height:22px;color:var(--gold);font-size:13px;text-align:center;line-height:1.6}
-.row{display:flex;gap:12px;width:100%}.player{flex:1;min-width:0;border:1px solid #ffffff20;border-radius:20px;padding:16px 8px;text-align:center;background:linear-gradient(155deg,#202b45,#111827)}.avatar{width:68px;height:68px;border-radius:22px;margin:0 auto 12px;display:grid;place-items:center;font-size:30px;font-weight:1000}.p1 .avatar{background:linear-gradient(145deg,#ff9b72,#b72f58);box-shadow:0 0 28px #ff557744}.p2 .avatar{background:linear-gradient(145deg,#5cf0ed,#2854b5);box-shadow:0 0 28px #47d9e844}
-.player strong{display:block;overflow-wrap:anywhere}.state{font-size:12px;color:var(--muted);margin-top:8px}
-.roomcode{font-size:30px;font-weight:1000;letter-spacing:7px;color:var(--gold);direction:ltr}
-.vs{font-size:24px;font-weight:1000;color:#ffffff70;align-self:center}
-.arena{width:min(560px,100%);border:1px solid #ffffff20;border-radius:28px;padding:20px;background:radial-gradient(ellipse at 50% 50%,#26365b,#121a2d 68%);box-shadow:inset 0 0 60px #0007,0 20px 70px #0006;text-align:center}
-.arenaMark{font-size:12px;letter-spacing:4px;color:#dce7ff}.arenaTitle{font-size:30px;font-weight:1000;margin:15px 0}.versus{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:24px 0}.versus b{font-size:28px}.score{font-size:36px;font-weight:1000;margin-top:8px}
-@media(max-width:390px){.screen{padding:18px 13px}.panel{padding:16px}.player{padding:12px 5px}.avatar{width:58px;height:58px}}
-</style>
-</head>
-<body>
-<section id="home" class="screen">
- <div class="kicker">PLAYER VS PLAYER · ONLINE / OFFLINE</div>
- <div class="logo"><span>DUEL</span><br><span>ARENA</span></div>
- <p class="sub">ساحة المواجهة<br>لاعب ضد لاعب — اختر طريقة اللعب.</p>
- <div class="actions">
-  <button class="online" id="goOnline">أونلاين — العب مع صديق</button>
-  <button class="primary" id="goOffline">أوفلاين ضد آرثر</button>
-  <button id="editName">تغيير اسمي</button>
- </div>
- <div class="note" id="profile"></div>
-</section>
-<section id="offlineSetup" class="screen hidden">
- <div class="kicker">LOCAL MATCH</div><div class="logo" style="font-size:42px"><span>OFFLINE</span></div>
- <p class="sub">العب ضد خصم يتحكم فيه الذكاء الاصطناعي.</p>
- <div class="panel">
-  <div class="field"><label class="fieldlabel" for="offlineOne">اسمك في المباراة</label><input id="offlineOne" maxlength="16" placeholder="اسم اللاعب"></div>
-  <div class="field"><label class="fieldlabel" for="aiLevel">مستوى الذكاء الاصطناعي</label><select id="aiLevel" style="width:100%;padding:14px;border-radius:13px;background:#090f1d;color:white;border:1px solid #ffffff24"><option value="easy">سهل</option><option value="normal" selected>متوسط</option><option value="hard">صعب</option></select></div>
-  <button class="primary" id="startOffline" style="width:100%">العب ضد الذكاء الاصطناعي</button>
- </div><button class="backHome">رجوع</button>
-</section>
-<section id="online" class="screen hidden">
- <div class="kicker">PRIVATE MATCH · 1V1</div><div class="logo" style="font-size:46px"><span>ONLINE</span></div>
- <p class="sub">أنشئ غرفة وشارك الرمز، أو أدخل رمز صديقك.</p>
- <div class="panel">
-  <div class="field"><label class="fieldlabel" for="onlineName">اسمك في المباراة</label><input id="onlineName" maxlength="16" placeholder="اكتب اسم اللاعب"></div>
-  <button class="online" id="createRoom" style="width:100%">＋ إنشاء غرفة جديدة</button>
-  <div style="height:16px"></div><div style="text-align:center;color:#aab3c8;font-size:12px">أو أدخل رمز الغرفة</div>
-  <div class="field"><input id="roomInput" maxlength="6" placeholder="رمز من 6 أحرف" autocomplete="off" dir="ltr"></div>
-  <button id="joinRoom" style="width:100%">دخول الغرفة</button><div id="status"></div>
- </div><button class="backHome">رجوع</button>
-</section>
-<section id="lobby" class="screen hidden">
- <div class="kicker">READY CHECK</div><div class="logo" style="font-size:42px"><span>THE</span> <span>DUEL</span></div>
- <p class="sub">تأكد من اتصال اللاعبَين، ثم اضغط «أنا جاهز».</p>
- <div class="row">
-  <div class="player p1"><div class="avatar">1</div><strong id="nameOne">اللاعب الأول</strong><div class="state" id="stateOne">بانتظار اللاعب</div></div>
-  <div class="vs">VS</div>
-  <div class="player p2"><div class="avatar">2</div><strong id="nameTwo">اللاعب الثاني</strong><div class="state" id="stateTwo">بانتظار اللاعب</div></div>
- </div>
- <div class="panel" style="text-align:center"><div class="note">رمز دعوة صديقك</div><div class="roomcode" id="roomCode">------</div><button id="copyCode" style="width:100%;margin-top:12px">نسخ الرمز</button><button class="good" id="readyBtn" style="width:100%;margin-top:10px">أنا جاهز</button><div id="lobbyStatus" class="note" style="margin-top:10px">بانتظار اللاعب الثاني…</div></div>
- <button id="leaveRoom">مغادرة الغرفة</button>
-</section>
-<section id="match" class="screen hidden">
- <div class="kicker">MATCH ROOM · 1 VS 1</div><div class="logo" style="font-size:42px"><span>DUEL</span> <span>LIVE</span></div>
- <div class="arena">
-  <div class="arenaMark">THE ARENA</div><div class="arenaTitle">ساحة المواجهة</div>
-  <div class="versus"><div><div class="avatar" style="background:linear-gradient(145deg,#ff9b72,#b72f58)">1</div><b id="matchOne">الأول</b></div><b>VS</b><div><div class="avatar" style="background:linear-gradient(145deg,#5cf0ed,#2854b5)">2</div><b id="matchTwo">الثاني</b></div></div>
-  <div class="note" id="matchMode">تم تجهيز المباراة.</div>
-  <div class="score">0 : 0</div>
-  <p class="sub" id="matchDescription">ساحة اللعب جاهزة — نضيف نوع التحدي وقوانينه في التعديل القادم.</p>
- </div><button class="backHome">العودة للقائمة</button>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c16;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:none}button,input,select{font:inherit}button{border:1px solid #ffffff25;border-radius:14px;padding:13px 17px;color:#fff;background:#202d49;font-weight:900}button:active{filter:brightness(1.3);transform:scale(.97)}.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:22px;background:radial-gradient(ellipse at 50% 0,#24385c,#090d18 65%)}.hidden{display:none!important}.logo{font-size:clamp(48px,13vw,76px);font-weight:1000;line-height:.95;text-align:center;letter-spacing:2px}.logo i{color:#56e4ed;font-style:normal}.logo b{color:#ff648a}.muted{color:#aab8d0;text-align:center;line-height:1.7}.panel{width:min(420px,100%);padding:20px;border:1px solid #ffffff20;border-radius:22px;background:#172238}.stack{display:grid;gap:10px;width:min(340px,100%)}.cyan{background:linear-gradient(120deg,#46dce8,#2876c1)}.pink{background:linear-gradient(120deg,#ff6688,#b72e62)}input,select{width:100%;padding:13px;border:1px solid #ffffff28;border-radius:12px;background:#091322;color:#fff;text-align:center;margin:7px 0 13px}.label{font-size:13px;color:#c5d2e8}.row{display:flex;gap:10px;width:100%}.fighterCard{flex:1;background:#1a2943;padding:16px;border-radius:16px;text-align:center}.small{font-size:12px;color:#aab8d0}.arenaScreen{position:absolute;inset:0;display:flex;flex-direction:column;background:#080d19}.hud{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;z-index:2}.hudName{font-weight:900;font-size:13px;max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar{height:13px;background:#34415a;border-radius:20px;overflow:hidden;border:1px solid #ffffff30;margin-top:5px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#52e5a5,#d6f66c);transition:width .12s}.enemy .fill{background:linear-gradient(90deg,#ffb05c,#ff557e)}.health{flex:1;min-width:0}.health.right{text-align:left}.timer{font-weight:1000;font-size:20px;color:#ffdc8a}.canvasWrap{flex:1;min-height:0;position:relative}canvas{width:100%;height:100%;display:block}.controls{display:flex;justify-content:space-between;align-items:end;padding:8px 14px calc(13px + env(safe-area-inset-bottom));gap:10px;z-index:3;background:linear-gradient(0deg,#080d19 65%,transparent)}.pad,.fightPad{display:flex;gap:9px;align-items:center}.ctrl{width:clamp(48px,14vw,66px);height:clamp(48px,14vw,66px);border-radius:50%;padding:0;background:#233653dd;border:1px solid #91b6e877;font-size:21px;touch-action:none;user-select:none}.ctrl.attack{background:#a72e55dd;border-color:#ff8ca7;font-size:14px}.ctrl.guard{background:#245d78dd;font-size:13px}.ctrl.jump{background:#3d5d9bdd}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050914c9;z-index:5;padding:20px}.overlayBox{width:min(340px,100%);background:#17243a;border:1px solid #ffffff30;border-radius:22px;padding:24px;text-align:center}.overlayBox h2{margin:0 0 10px;font-size:30px}.overlayBox p{color:#b9c8df;line-height:1.6}
+</style></head><body>
+<section id="home" class="screen"><div class="muted">لعبة قتال 1 ضد 1</div><div class="logo"><i>DUEL</i><br><b>ARENA</b></div><p class="muted">قاتل، اقفز، تفادَ الضربات، واهزم خصمك!</p><div class="stack"><button class="cyan" id="goOnline">أونلاين — ضد صديق</button><button class="pink" id="goOffline">أوفلاين ضد آرثر</button><button id="editName">تغيير الاسم</button></div><div class="small" id="profile"></div></section>
+<section id="offlineSetup" class="screen hidden"><div class="logo"><i>OFFLINE</i></div><div class="panel"><div class="label">اسمك</div><input id="offlineName" maxlength="16" placeholder="اسم اللاعب"><div class="label">مستوى آرثر</div><select id="aiLevel"><option value="easy">سهل</option><option value="normal" selected>متوسط</option><option value="hard">صعب</option></select><button class="pink" id="startOffline" style="width:100%">ابدأ القتال</button></div><button class="back">رجوع</button></section>
+<section id="online" class="screen hidden"><div class="logo"><i>ONLINE</i></div><div class="panel"><div class="label">اسمك</div><input id="onlineName" maxlength="16" placeholder="اسم اللاعب"><button class="cyan" id="createRoom" style="width:100%">إنشاء غرفة</button><p class="muted">أو أدخل رمز صديقك</p><input id="roomInput" maxlength="6" placeholder="رمز الغرفة" dir="ltr"><button id="joinRoom" style="width:100%">دخول الغرفة</button><p class="small" id="status"></p></div><button class="back">رجوع</button></section>
+<section id="lobby" class="screen hidden"><div class="logo"><i>READY?</i></div><div class="row"><div class="fighterCard"><div>🔴</div><b id="nameOne">اللاعب الأول</b><p class="small" id="stateOne">متصل</p></div><div class="fighterCard"><div>🔵</div><b id="nameTwo">اللاعب الثاني</b><p class="small" id="stateTwo">بانتظار لاعب</p></div></div><div class="panel" style="text-align:center"><div class="small">رمز الغرفة</div><div id="roomCode" style="font-size:30px;letter-spacing:6px;color:#ffdc8a" dir="ltr">------</div><button id="copyCode" style="width:100%;margin-top:10px">نسخ الرمز</button><button class="cyan" id="readyBtn" style="width:100%;margin-top:10px">أنا جاهز</button><p id="lobbyStatus" class="small">بانتظار اللاعب الثاني…</p></div><button id="leaveRoom">مغادرة</button></section>
+<section id="game" class="arenaScreen hidden">
+ <div class="hud"><div class="health"><div class="hudName" id="leftName">أنت</div><div class="bar"><div class="fill" id="hp1"></div></div></div><div class="timer" id="timer">60</div><div class="health right enemy"><div class="hudName" id="rightName">آرثر</div><div class="bar"><div class="fill" id="hp2"></div></div></div></div>
+ <div class="canvasWrap"><canvas id="arena"></canvas><div id="result" class="overlay hidden"><div class="overlayBox"><h2 id="resultTitle">فزت!</h2><p id="resultText">انتهت الجولة</p><button class="pink" id="rematch" style="width:100%">العب مرة ثانية</button><button id="exitGame" style="width:100%;margin-top:9px">القائمة الرئيسية</button></div></div></div>
+ <div class="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl jump" data-key="jump">⬆</button></div><div class="fightPad"><button class="ctrl guard" data-key="guard">صد</button><button class="ctrl attack" data-key="attack">ضرب</button></div></div>
 </section>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getDatabase,ref,set,update,onValue,remove,runTransaction,get} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-const firebaseConfig={apiKey:"AIzaSyBq-oO1CzN2gbFi_xHqQonLc4JntrRCTV8",authDomain:"firewatergame-9a514.firebaseapp.com",databaseURL:"https://firewatergame-9a514-default-rtdb.europe-west1.firebasedatabase.app",projectId:"firewatergame-9a514",storageBucket:"firewatergame-9a514.firebasestorage.app",messagingSenderId:"1076537293222",appId:"1:1076537293222:web:8bbc2841db05ec2ff87767"};
-const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
-const $=id=>document.getElementById(id);
-let room="",slot=0,unsub=null,ready=false,roomData=null,mode="offline",myName="";
-function screen(id){["home","offlineSetup","online","lobby","match"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
-function cleanName(v){return (v||"").trim().replace(/[<>]/g,"").slice(0,16);}
-function profile(){const n=localStorage.getItem("duel_name")||"لم تختر اسمك بعد";$("profile").textContent="اسم اللاعب: "+n;}
-async function authUser(){if(auth.currentUser)return auth.currentUser;return (await signInAnonymously(auth)).user;}
-function stopListener(){if(unsub){unsub();unsub=null;}}
-function showStatus(t){$("status").textContent=t;}
-function renderLobby(data){
- roomData=data;const a=data.players?.one,b=data.players?.two;
- $("nameOne").textContent=a?.name||"اللاعب الأول";$("nameTwo").textContent=b?.name||"بانتظار اللاعب";
- $("stateOne").textContent=a?(a.ready?"جاهز ✓":"متصل — لم يجهز"):"غير متصل";
- $("stateTwo").textContent=b?(b.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب";
- $("lobbyStatus").textContent=!b?"بانتظار اللاعب الثاني…":(a?.ready&&b?.ready?"اللاعبان جاهزان — تبدأ المواجهة!":"بانتظار جاهزية اللاعبين");
- if(a?.ready&&b?.ready){$("matchOne").textContent=a.name;$("matchTwo").textContent=b.name;$("matchMode").textContent="مباراة أونلاين · الغرفة "+room;screen("match");}
-}
-async function create(){
- myName=cleanName($("onlineName").value);if(!myName){showStatus("اكتب اسمك أولًا.");return;}
- localStorage.setItem("duel_name",myName);showStatus("جاري إنشاء الغرفة…");
- try{await authUser();room=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");slot=1;ready=false;
- await set(ref(db,"rooms/"+room),{created:Date.now(),players:{one:{name:myName,ready:false,uid:auth.currentUser.uid},two:null}});
- enterLobby();
- }catch(e){showStatus("تعذر إنشاء الغرفة. تحقق من تفعيل الدخول المجهول وقواعد Firebase.");}
-}
-async function join(){
- myName=cleanName($("onlineName").value);if(!myName){showStatus("اكتب اسمك أولًا.");return;}
- room=$("roomInput").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(room)){showStatus("اكتب رمزًا صحيحًا من 6 أحرف.");return;}
- showStatus("جاري دخول الغرفة…");
- try{await authUser();const snap=await get(ref(db,"rooms/"+room));if(!snap.exists()||snap.val().players?.two){showStatus("الغرفة غير موجودة أو ممتلئة.");return;}
- const tx=await runTransaction(ref(db,"rooms/"+room+"/players/two"),v=>v===null?{name:myName,ready:false,uid:auth.currentUser.uid}:undefined);
- if(!tx.committed){showStatus("سبقك لاعب آخر أو الغرفة ممتلئة.");return;}slot=2;ready=false;localStorage.setItem("duel_name",myName);enterLobby();
- }catch(e){showStatus("تعذر الدخول. تحقق من اتصال Firebase.");}
-}
-function enterLobby(){screen("lobby");$("roomCode").textContent=room;$("readyBtn").textContent="أنا جاهز";stopListener();unsub=onValue(ref(db,"rooms/"+room),snap=>{if(!snap.exists()){$("lobbyStatus").textContent="أُغلقت الغرفة.";return;}renderLobby(snap.val());});}
-async function toggleReady(){if(!room||!slot)return;ready=!ready;$("readyBtn").textContent=ready?"إلغاء الجاهزية":"أنا جاهز";try{await update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{ready});}catch(e){$("lobbyStatus").textContent="تعذر تحديث الجاهزية؛ تحقق من قواعد Firebase.";}}
-async function leave(){stopListener();if(room&&slot){const path="rooms/"+room+"/players/"+(slot===1?"one":"two");try{await remove(ref(db,path));}catch(e){}}room="";slot=0;ready=false;roomData=null;screen("home");profile();}
-$("goOnline").onclick=()=>{screen("online");$("onlineName").value=localStorage.getItem("duel_name")||"";};
-$("goOffline").onclick=()=>{screen("offlineSetup");$("offlineOne").value=localStorage.getItem("duel_name")||"";$("offlineTwo").value="اللاعب الثاني";};
-$("editName").onclick=()=>{const n=cleanName(prompt("اكتب اسم اللاعب",localStorage.getItem("duel_name")||""));if(n){localStorage.setItem("duel_name",n);profile();}};
-$("createRoom").onclick=create;$("joinRoom").onclick=join;$("readyBtn").onclick=toggleReady;$("leaveRoom").onclick=leave;
-$("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(room);$("copyCode").textContent="تم نسخ الرمز ✓";}catch(e){$("lobbyStatus").textContent="انسخ الرمز يدويًا: "+room;}};
-$("startOffline").onclick=()=>{const a=cleanName($("offlineOne").value)||"اللاعب";localStorage.setItem("duel_name",a);$("matchOne").textContent=a;$("matchTwo").textContent="آرثر";$("matchMode").textContent="مباراة أوفلاين · ضد آرثر ("+({easy:"سهل",normal:"متوسط",hard:"صعب"}[$("aiLevel").value]||"متوسط")+")";$("matchDescription").textContent="أنت ضد آرثر. لا تحتاج إلى إنترنت.";screen("match");profile();};
-document.querySelectorAll(".backHome").forEach(b=>b.onclick=()=>{stopListener();room="";slot=0;screen("home");profile();});
-$("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""));
-profile();
-</script>
-</body></html>
+const cfg={apiKey:"AIzaSyBq-oO1CzN2gbFi_xHqQonLc4JntrRCTV8",authDomain:"firewatergame-9a514.firebaseapp.com",databaseURL:"https://firewatergame-9a514-default-rtdb.europe-west1.firebasedatabase.app",projectId:"firewatergame-9a514",storageBucket:"firewatergame-9a514.firebasestorage.app",messagingSenderId:"1076537293222",appId:"1:1076537293222:web:8bbc2841db05ec2ff87767"};
+const app=initializeApp(cfg),db=getDatabase(app),auth=getAuth(app),$=id=>document.getElementById(id);
+let room="",slot=0,unsub=null,mode="offline",aiLevel="normal",myName="لاعب",opponentName="آرثر",remote=null,sendAt=0,game=null,raf=0,keys={left:false,right:false,jump:false,attack:false,guard:false},lastFrame=0;
+function show(id){["home","offlineSetup","online","lobby","game"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function name(v){return (v||"").trim().replace(/[<>]/g,"").slice(0,16)||"لاعب";}
+function profile(){ $("profile").textContent="اسم اللاعب: "+(localStorage.getItem("duel_name")||"لاعب");}
+async function authUser(){if(!auth.currentUser)await signInAnonymously(auth);return auth.currentUser;}
+function stop(){if(unsub){unsub();unsub=null;}}
+function lobby(data){const a=data.players?.one,b=data.players?.two;$("nameOne").textContent=a?.name||"اللاعب الأول";$("nameTwo").textContent=b?.name||"بانتظار لاعب";$("stateOne").textContent=a?.ready?"جاهز ✓":"متصل";$("stateTwo").textContent=b?(b.ready?"جاهز ✓":"متصل"):"بانتظار لاعب";$("lobbyStatus").textContent=a?.ready&&b?.ready?"بدأت المباراة!":b?"اضغط أنا جاهز بعد استعدادك":"أرسل الرمز لصديقك";}
+function listenRoom(){stop();unsub=onValue(ref(db,"rooms/"+room),s=>{if(!s.exists())return;const d=s.val();lobby(d);if(d.players?.one?.ready&&d.players?.two?.ready&&!game)startGame("online",d.players.one.name,d.players.two.name);if(d.match){remote=d.match[slot===1?"two":"one"]||remote;}});}
+async function create(){myName=name($("onlineName").value);localStorage.setItem("duel_name",myName);$("status").textContent="جاري إنشاء الغرفة…";try{await authUser();room=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");slot=1;await set(ref(db,"rooms/"+room),{created:Date.now(),players:{one:{name:myName,ready:false,uid:auth.currentUser.uid},two:null},match:{}});$("roomCode").textContent=room;show("lobby");listenRoom();}catch(e){$("status").textContent="تعذر الإنشاء؛ تحقق من تفعيل الدخول المجهول في Firebase.";}}
+async function join(){myName=name($("onlineName").value);localStorage.setItem("duel_name",myName);room=$("roomInput").value.toUpperCase();if(!/^[A-Z0-9]{6}$/.test(room)){$("status").textContent="أدخل رمزًا من 6 أحرف.";return;}try{await authUser();const s=await get(ref(db,"rooms/"+room));if(!s.exists()||s.val().players?.two){$("status").textContent="الغرفة غير موجودة أو ممتلئة.";return;}const t=await runTransaction(ref(db,"rooms/"+room+"/players/two"),v=>v===null?{name:myName,ready:false,uid:auth.currentUser.uid}:undefined);if(!t.committed){$("status").textContent="الغرفة ممتلئة.";return;}slot=2;$("roomCode").textContent=room;show("lobby");listenRoom();}catch(e){$("status").textContent="تعذر الدخول إلى الغرفة.";}}
+async function ready(){const path="rooms/"+room+"/players/"+(slot===1?"one":"two");const s=await get(ref(db,path));await update(ref(db,path),{ready:!s.val()?.ready});}
+async function leave(){stop();if(room&&slot){try{await remove(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")));}catch(e){}}room="";slot=0;game=null;cancelAnimationFrame(raf);show("home");profile();}
+function startGame(which,a,b){mode=which;myName=a||myName;opponentName=b||"آرثر";aiLevel=$("aiLevel").value;remote=null;game={w:800,h:420,me:{x:which==="online"&&slot===2?620:180,y:300,vx:0,vy:0,hp:100,face:1,ground:false,hit:0,guard:false,act:""},foe:{x:which==="online"&&slot===2?180:620,y:300,vx:0,vy:0,hp:100,face:-1,ground:false,hit:0,guard:false,act:""},time:60,over:false,aiThink:0,ai:{left:false,right:false,jump:false,attack:false,guard:false}}; $("leftName").textContent=myName;$("rightName").textContent=opponentName; $("result").classList.add("hidden");show("game");lastFrame=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+const canvas=$("arena"),ctx=canvas.getContext("2d");
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));}
+new ResizeObserver(resize).observe(canvas);resize();
+function drawFighter(p,color,accent){ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.face,1);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=color;ctx.lineWidth=13;ctx.shadowColor=accent;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,-65,15,0,Math.PI*2);ctx.stroke();ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(0,-49);ctx.lineTo(0,-5);ctx.stroke();ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(25,p.act==="attack"?-18:-8);ctx.moveTo(0,-38);ctx.lineTo(-22,-12);ctx.moveTo(0,-5);ctx.lineTo(18,25);ctx.moveTo(0,-5);ctx.lineTo(-17,25);ctx.stroke();if(p.guard){ctx.lineWidth=7;ctx.strokeStyle=accent;ctx.beginPath();ctx.arc(17,-32,28,-1.2,1.2);ctx.stroke();}if(p.hit>0){ctx.fillStyle="#fff";ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(0,-40,48,0,Math.PI*2);ctx.fill();}ctx.restore();}
+function background(w,h){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#172849");g.addColorStop(1,"#090e1b");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.fillStyle="#ffffff0b";for(let i=0;i<8;i++){ctx.beginPath();ctx.arc((i*137)%w,70+(i%3)*36,22+(i%4)*9,0,7);ctx.fill();}ctx.fillStyle="#263b5c";ctx.fillRect(0,h-50,w,50);ctx.fillStyle="#5b7598";ctx.fillRect(0,h-50,w,3);ctx.strokeStyle="#ffffff12";ctx.lineWidth=1;for(let x=0;x<w;x+=45){ctx.beginPath();ctx.moveTo(x,h-50);ctx.lineTo(x+25,h);ctx.stroke();}}
+function attack(att,def){if(att.act!=="attack"||att.hit>0)return;const close=Math.abs(att.x-def.x)<76&&Math.abs(att.y-def.y)<55;if(close){const dmg=def.guard?3:10;def.hp=Math.max(0,def.hp-dmg);def.vx+=att.face*(def.guard?3:9);def.vy=def.guard?-2:-5;def.hit=def.guard?5:12;}}
+function loop(now){if(!game||game.over)return;const dt=Math.min((now-lastFrame)/16.67,2);lastFrame=now;const g=game,w=canvas.width/(Math.min(devicePixelRatio||1,2)),h=canvas.height/(Math.min(devicePixelRatio||1,2));g.w=w;g.h=h;const floor=h-52;const me=g.me,foe=g.foe;
+if(mode==="offline"){const dx=me.x-foe.x;const level={easy:.7,normal:1,hard:1.3}[aiLevel]||1;g.aiThink-=dt;if(g.aiThink<=0){g.aiThink=10/level;g.ai.left=dx< -90;g.ai.right=dx>90;g.ai.jump=Math.random()<.25*level&&Math.abs(dx)<160;g.ai.attack=Math.abs(dx)<95&&Math.random()<.9*level;g.ai.guard=Math.abs(dx)<115&&Math.random()<.18*level;} }
+else if(remote){foe.x=remote.x*w;foe.y=remote.y*h;foe.hp=remote.hp;foe.face=remote.face;foe.guard=remote.guard;foe.act=remote.act;foe.hit=remote.hit||0;}
+function move(p,k,isAI=false){const speed=isAI?({easy:2.4,normal:3.1,hard:3.7}[aiLevel]||3):3.6;p.guard=!!k.guard;p.act=k.attack&&p.hit<=0?"attack":"";if(k.left){p.vx-=.48*dt;p.face=-1;}if(k.right){p.vx+=.48*dt;p.face=1;}p.vx=Math.max(-speed,Math.min(speed,p.vx));if(k.jump&&p.ground){p.vy=-10;p.ground=false;}p.vy+=.48*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.82,dt);if(p.y>floor){p.y=floor;p.vy=0;p.ground=true;}p.x=Math.max(35,Math.min(w-35,p.x));if(p.hit>0)p.hit-=dt;}
+move(me,keys);if(mode==="offline"){foe.face=me.x<foe.x?-1:1;move(foe,g.ai,true);if(g.ai.attack)attack(foe,me);if(g.ai.guard)foe.guard=true;}else{const t=performance.now();if(t-sendAt>100&&room){sendAt=t;update(ref(db,"rooms/"+room+"/match/"+(slot===1?"one":"two")),{x:me.x/w,y:me.y/h,hp:me.hp,face:me.face,guard:me.guard,act:me.act,hit:me.hit}).catch(()=>{});}}
+if(keys.attack&&me.hit<=0){attack(me,foe);me.hit=10;}if(mode==="offline"&&g.ai.attack&&foe.hit<=0){attack(foe,me);foe.hit=12;}
+background(w,h);drawFighter(me,"#ff6688","#ff6688");drawFighter(foe,"#5be5ee","#5be5ee");
+$("hp1").style.width=me.hp+"%";$("hp2").style.width=foe.hp+"%";g.time-=dt/60;$("timer").textContent=Math.max(0,Math.ceil(g.time));
+if(me.hp<=0||foe.hp<=0||g.time<=0){g.over=true;const won=foe.hp<me.hp;$("resultTitle").textContent=me.hp===foe.hp?"تعادل!":won?"فزت!":"آرثر فاز!";$("resultText").textContent="نتيجة الجولة — أنت: "+Math.ceil(me.hp)+" | الخصم: "+Math.ceil(foe.hp);$("result").classList.remove("hidden");return;}raf=requestAnimationFrame(loop);}
+function bindControls(){document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true;};const off=e=>{e.preventDefault();keys[k]=false;};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);b.addEventListener("pointerleave",off);});window.addEventListener("keydown",e=>{const m={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"jump",w:"jump", " ":"jump",j:"attack",k:"guard"};if(m[e.key]){keys[m[e.key]]=true;e.preventDefault();}});window.addEventListener("keyup",e=>{const m={ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right",ArrowUp:"jump",w:"jump"," ":"jump",j:"attack",k:"guard"};if(m[e.key])keys[m[e.key]]=false;});}
+bindControls();
+$("goOffline").onclick=()=>{$("offlineName").value=localStorage.getItem("duel_name")||"";show("offlineSetup");};
+$("goOnline").onclick=()=>{$("onlineName").value=localStorage.getItem("duel_name")||"";show("online");};
+$("editName").onclick=()=>{const n=name(prompt("اكتب اسمك",localStorage.getItem("duel_name")||""));localStorage.setItem("duel_name",n);profile();};
+$("startOffline").onclick=()=>{myName=name($("offlineName").value);localStorage.setItem("duel_name",myName);startGame("offline",myName,"آرثر");profile();};
+$("createRoom").onclick=create;$("joinRoom").onclick=join;$("readyBtn").onclick=ready;$("leaveRoom").onclick=leave;
+$("copyCode").onclick=()=>navigator.clipboard?.writeText(room).then(()=>$("copyCode").textContent="تم النسخ ✓").catch(()=>{});
+$("roomInput").oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+$("rematch").onclick=()=>{if(mode==="offline")startGame("offline",myName,"آرثر");else{$("result").classList.add("hidden");game=null;show("lobby");}};
+$("exitGame").onclick=()=>{cancelAnimationFrame(raf);game=null;if(mode==="online"){show("lobby");}else{show("home");profile();}};
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("home"));profile();
+</script></body></html>
