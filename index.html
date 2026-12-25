@@ -1,536 +1,194 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Fire & Water Adventure</title>
+<meta name="theme-color" content="#090d18">
+<title>EMBER & TIDE — مغامرة النار والماء</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090f20;color:white;font-family:Arial;overflow:hidden} 
-.screen{background:radial-gradient(ellipse at 50% 20%,#344b78 0%,#18243f 48%,#090f20 100%)}
-h1{font-size:clamp(32px,9vw,58px);letter-spacing:.5px;text-shadow:0 5px 25px #0008}
-button{border:1px solid #ffffff24;border-radius:16px;padding:14px 20px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#405b88,#263957);box-shadow:0 8px 20px #0005;transition:transform .15s,filter .15s}
-button:active{transform:scale(.96);filter:brightness(1.2)}
-.screen>button{width:min(310px,90vw);min-height:54px}
-.screen>button:first-of-type{background:linear-gradient(135deg,#ff8a45,#c63e3e)}
-.screen>button:nth-of-type(2){background:linear-gradient(135deg,#29b9e8,#3158b8)}
-input{background:#101a30;color:white;border:1px solid #ffffff35;box-shadow:inset 0 2px 8px #0005}
-#lobby{background:radial-gradient(ellipse at 50% 20%,#344b78,#18243f 55%,#090f20);}
-button{border:0;border-radius:13px;padding:13px 18px;font-size:17px;font-weight:bold;color:white;background:#34445f}
-button:active{transform:scale(.94)}
-.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;padding:20px;background:radial-gradient(circle,#263753,#101522)}
-h1{font-size:clamp(30px,8vw,52px);margin:0;text-align:center}
-p{color:#cbd5e1;text-align:center}
-input{padding:14px;border-radius:10px;border:0;font-size:20px;text-align:center;width:220px}
+:root{color-scheme:dark;--ink:#f4f3ed;--muted:#a9b3c5;--panel:#111a2b;--line:#ffffff20;--fire:#ff7849;--water:#55d5f3}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d17;color:var(--ink);font-family:Tahoma,Arial,sans-serif;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% 0%,#263451 0,#111a2b 43%,#080d17 100%)}
+button,input{font:inherit}button{border:1px solid #ffffff20;color:#fff;background:linear-gradient(145deg,#34435e,#1a263b);border-radius:14px;padding:13px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px #0005;transition:transform .12s,filter .12s}button:active{transform:scale(.97);filter:brightness(1.2)}button:disabled{opacity:.45}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;overflow:auto}
 .hidden{display:none!important}
-#lobby{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px;background:radial-gradient(circle,#263753,#101522);z-index:4}
-#lobbyCards{display:flex;gap:14px;width:min(100%,520px);justify-content:center}
-.lobbyCard{flex:1;min-width:0;max-width:230px;background:linear-gradient(155deg,#263d62,#111d34);border:1px solid #8da7d566;border-radius:22px;padding:18px 8px;text-align:center;box-shadow:0 14px 32px #0006}
-.avatar{width:100px;height:116px;margin:8px auto 12px;border-radius:30px;position:relative;box-shadow:0 0 32px currentColor;transform:translateY(0);border:2px solid #ffffff55;overflow:hidden}
-.avatar:before{content:"";position:absolute;width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0d9,#ffd09a 68%,#bd795c);top:13px;left:27px;border:3px solid #fff9;z-index:2;box-shadow:0 4px 10px #0005}
-.avatar:after{content:"";position:absolute;width:66px;height:55px;border-radius:22px 22px 13px 13px;background:linear-gradient(145deg,#fff8,transparent 30%),inherit;bottom:5px;left:15px;border:3px solid #ffffff88;box-shadow:0 5px 12px #0005}
-.avatar.fire{background:radial-gradient(ellipse at 50% 20%,#ffdc84,#ff7c37 45%,#9e302d)}
-.avatar.water{background:radial-gradient(ellipse at 50% 20%,#d7ffff,#40cafa 45%,#1553a6)}
-.avatar.fire:after{background:linear-gradient(145deg,#ffcf85,#f15b2d 70%)}
-.avatar.water:after{background:linear-gradient(145deg,#e1ffff,#36bde9 70%)}
-.gameBadge{padding:9px 16px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff12;color:#e8efff;letter-spacing:.3px;box-shadow:0 6px 18px #0003}
-.avatar.fire{background:linear-gradient(#ffbd55,#e94c25);color:#ff7b32}
-.avatar.water{background:linear-gradient(#8cf0ff,#168bdb);color:#35c8ed}
-.avatar:before{content:"";position:absolute;width:38px;height:38px;border-radius:50%;background:#ffe0b0;top:13px;left:25px;border:4px solid rgba(255,255,255,.55)}
-.avatar:after{content:"";position:absolute;width:58px;height:47px;border-radius:16px 16px 10px 10px;background:inherit;bottom:7px;left:15px;border:3px solid rgba(255,255,255,.5)}
-.lobbyState{font-size:13px;color:#cbd5e1;min-height:20px}
-#readyBtn{background:#23845b;min-width:180px}
-#game{display:none;position:absolute;inset:0;flex-direction:column;background:#101522}
-#top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;gap:5px}
-#top button{padding:8px 12px;font-size:14px}
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px}
-canvas{width:100%;height:100%;max-height:calc(100vw * .6);object-fit:contain;background:#18243b;border-radius:8px;touch-action:none}
-#controls{height:125px;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none}
-.pad{display:flex;gap:9px;direction:ltr}
-.ctrl{width:65px;height:60px;font-size:25px;background:#34445f;touch-action:none;user-select:none;-webkit-user-select:none}
-.jump{background:#7854b8}
-.switch{background:#a34e32}
-#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101522ed;padding:20px;border-radius:16px;text-align:center;z-index:5;min-width:220px}
-small{color:#aab8cf}
+.brand{font-size:clamp(34px,8vw,64px);font-weight:1000;letter-spacing:1px;line-height:1;text-align:center;text-shadow:0 5px 35px #0009}
+.brand em{font-style:normal;color:var(--fire)}.brand b{color:var(--water)}
+.tagline{color:#bdc9db;margin:0;text-align:center}
+.mark{border:1px solid #ffffff22;border-radius:99px;background:#ffffff0b;padding:8px 14px;color:#dce7f6;font-size:12px;letter-spacing:1px}
+.panel{width:min(440px,94vw);padding:20px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#1c2940eF,#101827ed);box-shadow:0 24px 70px #0008}
+.actions{display:grid;gap:10px;width:min(330px,90vw)}
+.primary{background:linear-gradient(130deg,#ff9556,#c7463d)}.blue{background:linear-gradient(130deg,#42cde9,#2869ba)}.green{background:linear-gradient(130deg,#39b98b,#197457)}
+input{width:100%;padding:14px;border:1px solid #ffffff25;border-radius:12px;background:#091322;color:white;text-align:center;font-size:18px;outline:none}
+input:focus{border-color:#6edcf1}
+.note{font-size:12px;color:var(--muted);text-align:center;line-height:1.7}
+#onlineStatus{min-height:24px;color:#ffd18b;text-align:center;font-size:13px}
+#lobby{z-index:5}
+.cards{display:flex;gap:12px;width:min(500px,95vw)}
+.hero{flex:1;min-width:0;border:1px solid #ffffff25;border-radius:20px;padding:14px 8px;text-align:center;background:linear-gradient(155deg,#24334c,#111a2b)}
+.portrait{height:105px;width:90px;margin:5px auto 12px;position:relative;border-radius:28px 28px 20px 20px;box-shadow:0 0 30px currentColor}
+.portrait:before{content:"";position:absolute;left:25px;top:15px;width:40px;height:40px;border-radius:50%;background:#ffe3bd;border:3px solid #ffffff88}
+.portrait:after{content:"";position:absolute;left:12px;bottom:7px;width:66px;height:48px;border-radius:20px 20px 12px 12px;background:linear-gradient(145deg,#fff8,transparent),currentColor;border:2px solid #ffffff66}
+.fireHero{color:#ff7742;background:linear-gradient(#ffbd68,#a92d30)}.waterHero{color:#4acdf2;background:linear-gradient(#a6f6ff,#1458a0)}
+#game{position:absolute;inset:0;display:flex;flex-direction:column;background:#080e19}
+#hud{height:55px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#101a2a;border-bottom:1px solid #ffffff17}
+#hud button{padding:8px 11px;font-size:12px;white-space:nowrap}
+#levelName{font-size:12px;text-align:center;color:#e8edf7;line-height:1.5;flex:1}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:5px}
+canvas{display:block;width:100%;height:100%;max-height:calc(100vw * .6);object-fit:contain;border-radius:12px;background:#131e30;touch-action:none}
+#controls{height:112px;display:flex;align-items:center;justify-content:space-between;padding:8px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));gap:10px;background:linear-gradient(#101a2a,#0b1220);border-top:1px solid #ffffff15;direction:ltr;user-select:none;-webkit-user-select:none}
+.pad{display:flex;gap:9px}.ctrl{width:64px;height:60px;padding:0;border-radius:18px;font-size:25px;touch-action:none;user-select:none;-webkit-user-select:none}
+.jump{background:linear-gradient(145deg,#8463d5,#49318a)}.switch{background:linear-gradient(145deg,#d47b42,#85402e);font-size:12px;width:74px}
+#toast{position:absolute;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,88vw);padding:22px;border-radius:22px;text-align:center;background:#101a2bf2;border:1px solid #ffffff30;box-shadow:0 25px 80px #000b}
+#toast h2{margin:0 0 8px}#toast p{color:#c3cede;font-size:14px;line-height:1.7}
+#toast button{min-width:150px}
+@media(min-width:800px){#controls{height:95px;justify-content:center;gap:35px}.ctrl{width:70px;height:62px}#stage{padding:10px}canvas{max-height:calc((100vh - 160px) * 1.666)}}
 </style>
 </head>
 <body>
-
-<div id="home" class="screen">
-<h1>🔥 FIRE & WATER 💧</h1>
-<p>مغامرة النار والماء</p>
-<small class="gameBadge">✦ 3 شابترات • 30 مرحلة • ألغاز تعاونية ✦</small><div style="background:#ffffff12;padding:10px 16px;border-radius:12px;text-align:center"><div id="profileName">اللاعب: زائر</div><small id="profileStats">التقدم واللعب</small></div><button onclick="showLeaderboard()">🏆 لوحة الصدارة</button><button onclick="ownerAccess()">🔐 خاص للمالك</button><small id="ownerStatus"></small>
-<button onclick="startOffline()">اللعب بدون إنترنت</button>
-<button onclick="showOnline()">اللعب أونلاين</button>
-<small>العب بشخصيتين أو مع صديقك</small>
-</div>
-
-<div id="online" class="screen hidden">
-<h1>اللعب أونلاين 🌐</h1>
-<button onclick="createRoom()">إنشاء غرفة جديدة</button>
-<input id="roomCode" maxlength="20" placeholder="رمز الغرفة (20 حرفًا)">
-<button onclick="joinRoom()">دخول الغرفة</button>
-<button onclick="backHome()">رجوع</button>
-<div id="onlineStatus"></div>
-</div>
-
-<div id="lobby" class="hidden">
-<h1>استعدوا للعب! 🔥💧</h1>
-<p>انتظر صديقك، واضغطوا «جاهز» للبدء معًا</p>
-<div id="lobbyCards">
-<div class="lobbyCard"><div class="avatar fire"></div><strong>شخصية النار</strong><div id="oneState" class="lobbyState">بانتظار اللاعب...</div></div>
-<div class="lobbyCard"><div class="avatar water"></div><strong>شخصية الماء</strong><div id="twoState" class="lobbyState">بانتظار اللاعب...</div></div>
-</div>
-<div id="lobbyCode" class="lobbyState"></div>
-<button id="readyBtn" onclick="toggleReady()">أنا جاهز</button>
-<button onclick="backHome()">إلغاء والعودة</button>
-</div>
-
-<div id="game">
-<div id="top">
-<button onclick="backHome()">القائمة</button>
-<strong id="levelLabel">المرحلة 1</strong><small id="roomInfo" style="color:#ffe08a;font-size:12px"></small>
-<button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button><button id="ownerJump" onclick="selectAnyStage()">اختيار مرحلة</button>
-</div>
-<div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
-<div id="controls">
-<div class="pad">
-<button class="ctrl" data-key="left">◀</button>
-<button class="ctrl" data-key="right">▶</button>
-</div>
-<button class="ctrl jump" data-key="jump">⬆</button>
-</div>
-</div>
-
-<div id="message" class="hidden">
-<h2 id="msgTitle"></h2>
-<p id="msgText"></p>
-<button id="msgButton">متابعة</button>
-</div>
-
+<section id="home" class="screen">
+ <div class="mark">A CO-OP PUZZLE ADVENTURE</div>
+ <div class="brand"><em>EMBER</em> <span>&</span> <b>TIDE</b></div>
+ <p class="tagline">النار والماء — طريقان، عقلان، وبوابة واحدة.</p>
+ <div class="panel" style="text-align:center">
+  <div style="font-size:14px;color:#c5d2e6">رحلة عبر ثلاثة عوالم</div>
+  <div style="font-size:25px;font-weight:900;margin:8px">30 مرحلة مصممة</div>
+  <div class="note">معبد الغابة · قصر الجليد · قلب البركان</div>
+ </div>
+ <div class="actions">
+  <button class="primary" onclick="startOffline()">ابدأ اللعب الفردي</button>
+  <button class="blue" onclick="showOnline()">العب مع صديق أونلاين</button>
+  <button onclick="showLevels()">اختيار المرحلة</button>
+  <button onclick="showScores()">سجل تقدمك</button>
+ </div>
+ <div class="note" id="profile">احفظ تقدمك على هذا الجهاز</div>
+</section>
+<section id="online" class="screen hidden">
+ <div class="brand" style="font-size:38px">CO-OP <b>ONLINE</b></div>
+ <p class="tagline">أنشئ غرفة وشارك الرمز مع صديقك.</p>
+ <div class="panel">
+  <button class="blue" style="width:100%" onclick="createRoom()">إنشاء غرفة</button>
+  <div style="height:12px"></div>
+  <input id="roomCode" maxlength="6" placeholder="رمز الغرفة — 6 أحرف" autocomplete="off">
+  <div style="height:10px"></div>
+  <button style="width:100%" onclick="joinRoom()">دخول الغرفة</button>
+  <p id="onlineStatus"></p>
+ </div>
+ <button onclick="backHome()">رجوع</button>
+</section>
+<section id="lobby" class="screen hidden">
+ <div class="brand" style="font-size:36px">استعدوا <em>للعب</em></div>
+ <p class="tagline">كل لاعب يختار جاهز. تبدأ الجولة عندما يصبح الاثنان جاهزين.</p>
+ <div class="cards">
+  <div class="hero"><div class="portrait fireHero"></div><b>EMBER · النار</b><div id="oneState" class="note">بانتظار اللاعب</div></div>
+  <div class="hero"><div class="portrait waterHero"></div><b>TIDE · الماء</b><div id="twoState" class="note">بانتظار اللاعب</div></div>
+ </div>
+ <div class="panel" style="text-align:center"><div id="lobbyCode" style="font-weight:bold;letter-spacing:2px"></div><button id="readyBtn" class="green" style="width:100%;margin-top:12px" onclick="toggleReady()">أنا جاهز</button></div>
+ <button onclick="backHome()">إلغاء</button>
+</section>
+<section id="game" class="hidden">
+ <header id="hud">
+  <button onclick="backHome()">القائمة</button>
+  <div id="levelName">المرحلة 1</div>
+  <button id="switchBtn" onclick="switchPlayer()">تبديل</button>
+ </header>
+ <div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
+ <div id="controls">
+  <div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div>
+  <button class="ctrl jump" data-key="jump">⬆</button>
+ </div>
+</section>
+<div id="toast" class="hidden"><h2 id="toastTitle"></h2><p id="toastText"></p><button id="toastBtn" class="primary">متابعة</button></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getDatabase,ref,set,update,onValue,remove,runTransaction} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-const firebaseConfig={
-apiKey:"AIzaSyBq-oO1CzN2gbFi_xHqQonLc4JntrRCTV8",
-authDomain:"firewatergame-9a514.firebaseapp.com",
-databaseURL:"https://firewatergame-9a514-default-rtdb.europe-west1.firebasedatabase.app",
-projectId:"firewatergame-9a514",
-storageBucket:"firewatergame-9a514.firebasestorage.app",
-messagingSenderId:"1076537293222",
-appId:"1:1076537293222:web:8bbc2841db05ec2ff87767"
-};
-const app=initializeApp(firebaseConfig);
-const db=getDatabase(app);
-const auth=getAuth(app);
-async function ensureAuth(){if(auth.currentUser)return auth.currentUser;const result=await signInAnonymously(auth);return result.user;}
-
-const $=id=>document.getElementById(id);
-const canvas=$("canvas"),ctx=canvas.getContext("2d");
-const W=800,H=480,T=40;
-let mode="offline",room="",slot=1,active=0,level=0,remote=null,roomData=null;
-let unsubscribe=null,waitUnsubscribe=null,sendTimer=0,gameRunning=false,lobbyReady=false,lobbyStarted=false;
-let keys={left:false,right:false,jump:false};
-let players=[
-{x:level===0&&mode==="offline"?580:65,y:level===0&&mode==="offline"?370:380,vx:0,vy:0,w:25,h:34,ground:false},
-{x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
+const firebaseConfig={apiKey:"AIzaSyBq-oO1CzN2gbFi_xHqQonLc4JntrRCTV8",authDomain:"firewatergame-9a514.firebaseapp.com",databaseURL:"https://firewatergame-9a514-default-rtdb.europe-west1.firebasedatabase.app",projectId:"firewatergame-9a514",storageBucket:"firewatergame-9a514.firebasestorage.app",messagingSenderId:"1076537293222",appId:"1:1076537293222:web:8bbc2841db05ec2ff87767"};
+const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
+const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
+const W=800,H=480;
+let mode="offline",room="",slot=1,level=0,active=0,players=[],remote=null,roomData=null,unsub=null;
+let ready=false,started=false,running=false,raf=0,lastSend=0,keys={left:false,right:false,jump:false},activated=new Set(),toastAction=null;
+const worlds=[
+ {name:"معبد الغابة",sky:["#0b292b","#24634e"],rock:"#294d42",platform:"#78a77a",glow:"#b7f28d",water:"#27b9d1",lava:"#ff713d",dec:"#4bd59a"},
+ {name:"قصر الجليد",sky:["#10243e","#376c91"],rock:"#345675",platform:"#9acde2",glow:"#e1fbff",water:"#39bde8",lava:"#ff7b83",dec:"#b9efff"},
+ {name:"قلب البركان",sky:["#271729","#783c32"],rock:"#57353c",platform:"#c17b57",glow:"#ffd08a",water:"#45c6ce",lava:"#ff5b32",dec:"#ffae69"}
 ];
-let camera=0,notice="",noticeTime=0,doorUnlocked=false,animationFrame=0;
-let stageGate=0,switchesOn=[],cageOpen=false,ownerMode=localStorage.getItem("fw_owner_mode")==="on";
-
-
-const palettes=[
- {name:"مملكة الشفق",sky:["#171d46","#49306d"],rock:"#51456f",platform:"#9a79a8",water:"#269be8",lava:"#ff713d",accent:"#ffd17a",decor:"#f4b5ff"},
- {name:"غابة الياقوت",sky:["#092d32","#17634d"],rock:"#245448",platform:"#69a87c",water:"#42d7d0",lava:"#ff884f",accent:"#d9ff9b",decor:"#a6f4c5"},
- {name:"كهوف الكريستال",sky:["#101b3c","#254f79"],rock:"#354e78",platform:"#7ca8cf",water:"#43c8ff",lava:"#ff7b9b",accent:"#c4f4ff",decor:"#a4c9ff"},
- {name:"صحراء الذهب",sky:["#48243c","#c06b43"],rock:"#80503e",platform:"#e0a45f",water:"#49c6dc",lava:"#ff542e",accent:"#ffe59a",decor:"#ffd08a"},
- {name:"مدينة السحاب",sky:["#172c53","#4d77aa"],rock:"#536a8b",platform:"#b2c8e9",water:"#69dfff",lava:"#ff8d65",accent:"#fff0b0",decor:"#d4e9ff"},
- {name:"معبد الظلال",sky:["#151827","#3c344d"],rock:"#454353",platform:"#858096",water:"#39a9b5",lava:"#ff5d52",accent:"#e5c4ff",decor:"#c8b7ef"}
+// Each entry is a deliberate layout: platforms, hazards, switches and gates are fixed.
+const layouts=[
+{p:[[130,350,110],[300,290,100],[470,340,100],[625,275,90]],h:[[265,420,70,20,"w"],[510,420,70,20,"l"]],s:[[205,420,0]],d:[[385,285,22,155]]},
+{p:[[110,360,100],[245,310,95],[390,260,100],[545,315,95],[680,360,70]],h:[[350,420,85,20,"w"]],s:[[285,420,1]],d:[[455,290,22,150]]},
+{p:[[90,350,100],[225,285,100],[365,350,100],[505,285,100],[650,350,80]],h:[[285,420,75,20,"l"],[535,420,75,20,"w"]],s:[[175,420,0],[610,420,1]],d:[[395,285,22,155],[565,260,22,180]]},
+{p:[[120,340,120],[300,270,100],[470,330,100],[630,260,90]],h:[[230,420,65,20,"w"],[430,420,65,20,"l"]],s:[[340,420,0]],d:[[520,280,22,160]]},
+{p:[[100,365,90],[220,315,90],[340,265,90],[460,315,90],[580,365,90],[700,315,65]],h:[[300,420,75,20,"l"]],s:[[155,420,1],[645,420,0]],d:[[380,250,22,190]]},
+{p:[[95,350,110],[255,290,105],[420,350,105],[585,285,110]],h:[[240,420,75,20,"w"],[475,420,75,20,"l"]],s:[[320,420,0]],d:[[510,280,22,160]]},
+{p:[[100,355,95],[230,300,95],[360,245,95],[490,300,95],[625,355,95]],h:[[330,420,75,20,"w"]],s:[[180,420,1]],d:[[430,280,22,160]]},
+{p:[[90,360,100],[225,300,100],[360,360,100],[495,300,100],[630,360,90]],h:[[220,420,65,20,"l"],[510,420,65,20,"w"]],s:[[320,420,0],[600,420,1]],d:[[390,260,22,180],[560,280,22,160]]},
+{p:[[110,345,110],[275,275,110],[440,345,110],[605,275,100]],h:[[280,420,80,20,"w"]],s:[[175,420,0]],d:[[475,280,22,160]]},
+{p:[[100,360,100],[240,300,100],[380,240,100],[520,300,100],[660,360,70]],h:[[250,420,70,20,"l"],[480,420,70,20,"w"]],s:[[175,420,1],[570,420,0]],d:[[350,245,22,195]]},
+{p:[[100,350,100],[255,290,100],[410,350,100],[565,290,100]],h:[[300,420,80,20,"w"]],s:[[190,420,0]],d:[[460,270,22,170]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[390,420,80,20,"l"]],s:[[160,420,1],[620,420,0]],d:[[365,255,22,185],[530,280,22,160]]},
+{p:[[110,350,110],[275,285,100],[435,350,100],[595,280,110]],h:[[265,420,70,20,"w"],[475,420,70,20,"l"]],s:[[330,420,0]],d:[[520,265,22,175]]},
+{p:[[90,360,100],[230,300,100],[370,240,100],[510,300,100],[650,360,80]],h:[[330,420,80,20,"w"]],s:[[185,420,1]],d:[[445,260,22,180]]},
+{p:[[110,350,95],[245,290,95],[380,350,95],[515,290,95],[650,350,80]],h:[[240,420,70,20,"l"],[500,420,70,20,"w"]],s:[[180,420,0],[610,420,1]],d:[[385,270,22,170]]},
+{p:[[100,365,100],[245,305,100],[390,245,100],[535,305,100],[680,365,60]],h:[[310,420,70,20,"l"]],s:[[185,420,1]],d:[[470,270,22,170]]},
+{p:[[90,350,110],[250,285,105],[410,350,105],[570,285,110]],h:[[255,420,75,20,"w"],[465,420,75,20,"l"]],s:[[335,420,0]],d:[[520,265,22,175]]},
+{p:[[105,360,90],[225,305,90],[345,250,90],[465,305,90],[585,360,90],[705,305,55]],h:[[360,420,75,20,"w"]],s:[[170,420,0],[640,420,1]],d:[[400,260,22,180],[550,280,22,160]]},
+{p:[[100,350,100],[245,285,100],[390,350,100],[535,285,100],[680,350,55]],h:[[250,420,70,20,"l"],[490,420,70,20,"w"]],s:[[180,420,1]],d:[[455,265,22,175]]},
+{p:[[90,360,100],[230,300,100],[370,240,100],[510,300,100],[650,360,80]],h:[[330,420,80,20,"l"]],s:[[180,420,0],[600,420,1]],d:[[390,250,22,190]]},
+{p:[[100,350,110],[265,285,100],[425,350,100],[585,275,110]],h:[[270,420,75,20,"w"],[480,420,75,20,"l"]],s:[[345,420,0]],d:[[530,260,22,180]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[390,420,75,20,"w"]],s:[[160,420,1],[625,420,0]],d:[[360,255,22,185],[535,280,22,160]]},
+{p:[[110,350,100],[255,290,100],[400,350,100],[545,290,100],[690,350,55]],h:[[255,420,75,20,"l"],[490,420,75,20,"w"]],s:[[180,420,0]],d:[[465,265,22,175]]},
+{p:[[95,360,100],[235,300,100],[375,240,100],[515,300,100],[655,360,75]],h:[[325,420,75,20,"l"]],s:[[180,420,1],[590,420,0]],d:[[390,250,22,190]]},
+{p:[[100,350,110],[265,285,100],[425,350,100],[585,275,110]],h:[[265,420,75,20,"w"],[475,420,75,20,"l"]],s:[[345,420,0]],d:[[535,260,22,180]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[390,420,80,20,"l"]],s:[[160,420,1],[625,420,0]],d:[[365,255,22,185],[545,280,22,160]]},
+{p:[[110,350,100],[255,290,100],[400,350,100],[545,290,100],[690,350,55]],h:[[255,420,75,20,"w"],[490,420,75,20,"l"]],s:[[180,420,0]],d:[[465,265,22,175]]},
+{p:[[95,360,100],[235,300,100],[375,240,100],[515,300,100],[655,360,75]],h:[[325,420,75,20,"w"]],s:[[180,420,1],[590,420,0]],d:[[390,250,22,190]]},
+{p:[[100,350,110],[265,285,100],[425,350,100],[585,275,110]],h:[[265,420,75,20,"l"],[475,420,75,20,"w"]],s:[[345,420,0],[620,420,1]],d:[[385,260,22,180],[550,260,22,180]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[300,420,70,20,"w"],[500,420,70,20,"l"]],s:[[160,420,0],[620,420,1]],d:[[360,250,22,190],[540,250,22,190]]}
 ];
-const patterns=[
- [[130,355,105],[285,295,105],[445,345,105],[600,285,95]],
- [[105,365,90],[225,315,95],[365,265,95],[510,315,95],[655,365,85]],
- [[150,330,115],[330,370,105],[485,295,110],[635,345,90]],
- [[95,370,85],[205,325,85],[315,280,85],[425,325,85],[535,370,85],[645,325,85]],
- [[120,345,130],[300,275,115],[470,345,115],[625,270,100]],
- [[90,350,95],[230,270,95],[370,350,95],[510,270,95],[650,350,85]]
-];
-function makeStages(pack){
- return Array.from({length:30},(_,i)=>{
-  const biome=Math.floor(i/10),step=i%10,pal=palettes[(biome*2+(pack==="online"?2:0))%palettes.length];
-  const base=patterns[(step+biome)%patterns.length];
-  // تخطيط ثابت: نفس المرحلة لها نفس المنصات في كل مرة، أوفلاين وأونلاين.
-  const platforms=base.map(p=>[p[0],p[1],p[2],18]);
-  const water=step===3?[[270,400,78,40]]:step===7?[[410,400,82,40]]:[];
-  const lava=step===3?[[535,400,78,40]]:step===7?[[610,400,78,40]]:[];
-  if(step===2) platforms.push([330,205,115,16]);
-  if(step===4) platforms.push([235,220,75,15],[520,220,75,15]);
-  const walls=[[0,440,800,40],[0,0,20,480],[780,0,20,480]];
-  const plateX=650;
-  const puzzleStage=(step===0||step===5);
-  const doorCount=puzzleStage?(step===5?2:1):0;
-  const doors=Array.from({length:doorCount},(_,n)=>[300+n*155,300-(n%2)*55,24,140]);
-  const cleanPlatforms=platforms.filter(pr=>!doors.some(d=>pr[0]<d[0]+d[2]&&pr[0]+pr[2]>d[0]&&pr[1]<d[1]+d[3]&&pr[1]+pr[3]>d[1]));
-  return {
-   name:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome]+" • "+(step+1),chapter:biome+1,chapterName:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome],
-   biome,pack,index:i,palette:pal,
-   walls,platforms:cleanPlatforms,water,lava,
-   plate:[plateX,420,38,20],switches:Array.from({length:doorCount},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step===0&&biome===0&&n===0)?1:(step+n+biome)%2})),doors,spikes:step===8?[[390,420,65,20]]:[],cage:step===0&&biome===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
-   stars:5+(i%6),variant:(i+biome*3+(pack==="online"?7:0))%6
-  };
- });
-}
-const offlineLevels=makeStages("offline");
-const onlineLevels=makeStages("online");
-function stageList(){return mode==="online"?onlineLevels:offlineLevels;}
-
-function selectAnyStage(){const v=Number(prompt("اختر رقم المرحلة من 1 إلى 30",String(level+1)));if(!Number.isInteger(v)||v<1||v>30)return;level=v-1;resetPlayers();if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(()=>{});}
-function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";$("ownerJump").classList.remove("hidden");}
-function showLeaderboard(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("fw_progress_")){const n=k.slice(12),p=JSON.parse(localStorage.getItem(k)||"{}");a.push({n,b:Math.max(Number(p.best)||0,Number(p.level)||0),c:Number(localStorage.getItem("fw_plays_"+n))||0});}}a.sort((x,y)=>y.b-x.b);alert("🏆 أفضل اللاعبين\n"+(a.length?a.slice(0,10).map((x,i)=>(i+1)+". "+x.n+" — المرحلة "+(x.b+1)+" — لعب "+x.c+" مرة").join("\n"):"لا يوجد لاعبين بعد"));}
-function ownerAccess(){const c=prompt("أدخل كود المالك");if(c===null)return;if(c!=="37204600"){alert("الكود غير صحيح");return}ownerMode=!ownerMode;localStorage.setItem("fw_owner_mode",ownerMode?"on":"off");if(!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر",p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=Math.max(0,Math.min(29,Number(p.level)||0));}updateProfile();alert(ownerMode?"تم تشغيل وضع المالك":"تم إيقاف وضع المالك والعودة لتقدمك");}
-async function ensurePlayerName(){
- let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسمك — الاسم لازم يكون غير مستخدم");
- if(n===null)return false;
- while(true){
-  n=n.trim().replace(/\\s+/g," ").slice(0,18);
-  if(!n){alert("اكتب اسمًا");return false;}
-  try{
-   const user=await ensureAuth();
-   const key=encodeURIComponent(n.normalize("NFC").toLocaleLowerCase());
-   const claim=await runTransaction(ref(db,"playerNames/"+key),current=>{
-    if(current===null)return {uid:user.uid,name:n};
-    if(current.uid===user.uid)return current;
-    return;
-   });
-   const owner=claim.snapshot.val();
-   if(owner&&owner.uid===user.uid){
-    localStorage.setItem("fw_player_name",owner.name||n);
-    localStorage.setItem("fw_plays_"+(owner.name||n),String((Number(localStorage.getItem("fw_plays_"+(owner.name||n)))||0)+1));
-    updateProfile();return true;
-   }
-   n=prompt("هذا الاسم مستخدم من لاعب آخر. اختر اسمًا مختلفًا:");
-   if(n===null)return false;
-  }catch(e){
-   alert("ما قدرنا نتحقق من الاسم. تأكد من الإنترنت وتفعيل Firebase Rules للاسماء.");
-   return false;
-  }
- }
-}
-function showOnline(){
-$("home").classList.add("hidden");
-$("online").classList.remove("hidden");
-}
-function saveOfflineProgress(){if(mode!=="offline"||ownerMode)return;const n=localStorage.getItem("fw_player_name");if(!n)return;const key="fw_progress_"+n,old=JSON.parse(localStorage.getItem(key)||"{}");localStorage.setItem(key,JSON.stringify({level:Math.max(0,Math.min(29,level)),best:Math.max(Number(old.best)||0,level)}));updateProfile();}
-function backHome(){
-saveOfflineProgress();
-gameRunning=false;
-if(unsubscribe){unsubscribe();unsubscribe=null}
-if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
-$("game").style.display="none";
-$("lobby").classList.add("hidden");
-$("online").classList.add("hidden");
-$("home").classList.remove("hidden");
-if(mode==="online"&&room){
-const path=slot===1?"rooms/"+room:"rooms/"+room+"/players/two";
-remove(ref(db,path)).catch(()=>{});
-}
-if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;}
-room="";remote=null;roomData=null;lobbyReady=false;lobbyStarted=false;keys={left:false,right:false,jump:false};
-}
-async function startOffline(){
-if(!await ensurePlayerName())return;
-let n=localStorage.getItem("fw_player_name");let save=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=ownerMode?0:Math.max(0,Math.min(29,Number(save.level)||0));
-mode="offline";active=0;
-$("roomInfo").textContent="";
-$("lobby").classList.add("hidden");
-resetPlayers();
-$("home").classList.add("hidden");
-$("online").classList.add("hidden");
-$("game").style.display="flex";
-$("switchBtn").classList.remove("hidden");
-gameRunning=true;animationFrame=requestAnimationFrame(loop);
-}
-function resetPlayers(){
-doorUnlocked=false;stageGate=0;switchesOn=[];cageOpen=false;
-players=[{x:level===0?580:65,y:level===0?370:380,vx:0,vy:0,w:25,h:34,ground:false},{x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false}];
-}
-function randomCode(){const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase()}
-async function createRoom(){
-if(!await ensurePlayerName())return;
-$("onlineStatus").textContent="جاري إنشاء الغرفة...";
-room=randomCode();slot=1;mode="online";level=0;
-try{
-await ensureAuth();
-await set(ref(db,"rooms/"+room),{
-level:0,
-players:{one:{x:580,y:370,alive:true},two:null},
-created:Date.now()
-});
-$("roomCode").value=room;
-await set(ref(db,"rooms/"+room+"/players/one/ready"),false);
-showLobby();
-watchLobby();
-}catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة: "+(e.message||"تحقق من تفعيل الدخول المجهول وقواعد Firebase")}
-}
-async function joinRoom(){
-if(!await ensurePlayerName())return;
-room=$("roomCode").value.trim().toUpperCase();
-if(room.length!==20){$("onlineStatus").textContent="اكتب رمز الغرفة كاملًا (20 حرفًا)";return}
-$("onlineStatus").textContent="جاري البحث عن الغرفة...";
-try{
-await ensureAuth();
-const roomRef=ref(db,"rooms/"+room);
-await new Promise((resolve,reject)=>{
-let done=false;let stop=()=>{};
-stop=onValue(roomRef,s=>{
-if(done)return;
-if(!s.exists()){done=true;stop();reject(Error("الغرفة غير موجودة"));return}
-const d=s.val();
-if(d.players?.two){done=true;stop();reject(Error("الغرفة ممتلئة"));return}
-done=true;stop();resolve(d);
-},{onlyOnce:true});
-});
-slot=2;mode="online";
-await update(ref(db,"rooms/"+room+"/players"),{two:{x:65,y:380,alive:true,ready:false}});
-showLobby();
-watchLobby();
-}catch(e){$("onlineStatus").textContent=e.message||"تعذر الدخول للغرفة"}
-}
-function showLobby(){
-lobbyReady=false;lobbyStarted=false;gameRunning=false;
-$("home").classList.add("hidden");$("online").classList.add("hidden");
-$("game").style.display="none";$("lobby").classList.remove("hidden");
-$("lobbyCode").textContent=slot===1?"رمز الغرفة: "+room:"تم الانضمام إلى الغرفة";
-$("readyBtn").textContent="أنا جاهز";
-}
-function watchLobby(){
-if(unsubscribe)unsubscribe();
-unsubscribe=onValue(ref(db,"rooms/"+room),s=>{
-if(!s.exists())return;
-roomData=s.val();
-const one=roomData.players?.one,two=roomData.players?.two;
-$("oneState").textContent=one?(one.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب...";
-$("twoState").textContent=two?(two.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب الآخر...";
-if(one&&two&&one.ready&&two.ready&&!lobbyStarted){
-lobbyStarted=true;
-enterGame();
-}
-});
-}
-async function toggleReady(){
-try{
-lobbyReady=!lobbyReady;
-$("readyBtn").textContent=lobbyReady?"إلغاء الجاهزية":"أنا جاهز";
-const key=slot===1?"one":"two";
-await update(ref(db,"rooms/"+room+"/players/"+key),{ready:lobbyReady});
-}catch(e){
-$("lobbyCode").textContent="تعذر تحديث الجاهزية: "+(e.message||"");
-}
-}
-async function enterGame(){
-if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
-level=roomData?.level||0;resetPlayers();
-$("lobby").classList.add("hidden");
-$("home").classList.add("hidden");
-$("online").classList.add("hidden");
-$("game").style.display="flex";
-$("roomInfo").textContent=mode==="online"?(slot===1?"رمز الغرفة: "+room:"متصل بالغرفة: "+room):"";
-$("switchBtn").classList.toggle("hidden",mode==="online");
-gameRunning=true;
-if(unsubscribe)unsubscribe();
-unsubscribe=onValue(ref(db,"rooms/"+room),s=>{
-if(!s.exists())return;
-roomData=s.val();
-if((roomData.level||0)!==level){level=roomData.level||0;resetPlayers();}
-remote=slot===1?roomData.players?.two:roomData.players?.one;
-});
-animationFrame=requestAnimationFrame(loop);
-}
-function switchPlayer(){
-if(mode==="online")return;
-active=1-active;
-}
-function rect(a,b){
-return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-}
-function movePlayer(p,dir,jump,stage,spawnX,playerIndex){
- const speed=3.35;
- p.vx=dir*speed;
- if(jump&&p.ground){p.vy=-10;p.ground=false}
- p.vy=Math.min(p.vy+.48,11);
- const solids=stage.walls.concat(stage.platforms);
- if(stage.cage&&!cageOpen&&(mode==="offline"?active===0:slot===1)){const c=stage.cage;solids.push([c.x,c.y,c.w,8],[c.x,c.y+c.h-8,c.w,8],[c.x,c.y,8,c.h],[c.x+c.w-8,c.y,8,c.h]);}
- const closed=stage.doors.slice(stageGate);
- const collides=(x,y,r)=>x<r[0]+r[2]&&x+p.w>r[0]&&y<r[1]+r[3]&&y+p.h>r[1];
- // حركة أفقية بخطوات صغيرة حتى لا تتجاوز الشخصية الجدار
- let dx=p.vx,steps=Math.max(1,Math.ceil(Math.abs(dx)/3)),sx=dx/steps;
- for(let k=0;k<steps;k++){p.x+=sx;let hit=false;for(const r of solids.concat(closed)){if(collides(p.x,p.y,r)){p.x-=sx;hit=true;break;}}if(hit)break;}
- // حركة عمودية منفصلة مع تصادم أرضي وسقوف
- let dy=p.vy,ys=Math.max(1,Math.ceil(Math.abs(dy)/3)),sy=dy/ys;p.ground=false;
- for(let k=0;k<ys;k++){p.y+=sy;let hit=false;for(const r of solids.concat(closed)){if(collides(p.x,p.y,r)){p.y-=sy;if(sy>0)p.ground=true;p.vy=0;hit=true;break;}}if(hit)break;}
- p.x=Math.max(20,Math.min(780-p.w,p.x));
- if(p.y>490){p.x=spawnX;p.y=380;p.vx=0;p.vy=0;}
-}
-function currentPlayers(){
-if(mode==="offline")return players;
-let mine=players[slot-1];
-let other=remote?{x:remote.x,y:remote.y,w:25,h:34}:null;
-return slot===1?[mine,other]:[other,mine];
-}
-function sendPosition(){
-if(mode!=="online"||!room)return;
-const p=players[slot-1];
-const key=slot===1?"one":"two";
-update(ref(db,"rooms/"+room+"/players/"+key),{x:p.x,y:p.y,alive:true}).catch(()=>{});
-}
-function showMessage(title,text,button,action){
-$("msgTitle").textContent=title;
-$("msgText").textContent=text;
-$("msgButton").textContent=button;
-$("message").classList.remove("hidden");
-$("msgButton").onclick=()=>{$("message").classList.add("hidden");action()};
-}
-function nextLevel(){
-if(mode==="offline"&&!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر";const old=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");localStorage.setItem("fw_progress_"+n,JSON.stringify({level:Math.min(29,level+1),best:Math.max(Number(old.best)||0,level+1)}));}
-if(level>=stageList().length-1){
-showMessage("فزت! 🏆","أنهيت جميع المراحل.","العودة للقائمة",backHome);
-return;
-}
-level++;stageGate=0;switchesOn=[];cageOpen=false;updateProfile();
-if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(e=>showMessage("مشكلة اتصال",e.message,"حسنًا",()=>{}));
-resetPlayers();
-}
-
-function draw(){
- const s=stageList()[Math.min(level,stageList().length-1)],p=s.palette;
- ctx.clearRect(0,0,W,H);
- const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.sky[0]);bg.addColorStop(1,p.sky[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- // نجوم / جزيئات خاصة بكل عالم
- for(let i=0;i<48;i++){const x=(i*137+s.variant*43)%800,y=(i*71+s.biome*29)%300;ctx.globalAlpha=.22+(i%4)*.12;ctx.fillStyle=p.decor;ctx.beginPath();ctx.arc(x,y,1+(i%3),0,Math.PI*2);ctx.fill();}
- ctx.globalAlpha=1;
- // هوية بصرية مختلفة لكل شابتر
- if(s.biome===0){ctx.strokeStyle="#4bc18a";ctx.lineWidth=7;for(let x=35;x<800;x+=105){ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-25,75,x+30,125,x-8,205);ctx.stroke();ctx.fillStyle="#2e9b69";ctx.beginPath();ctx.ellipse(x+18,100,24,9,.7,0,Math.PI*2);ctx.fill();}ctx.fillStyle="#8b6947";for(let x=90;x<800;x+=230){ctx.fillRect(x,175,26,155);ctx.fillRect(x-14,168,54,13);}}
- else if(s.biome===1){for(let x=70;x<800;x+=125){ctx.fillStyle="#8deaff88";ctx.beginPath();ctx.moveTo(x,280);ctx.lineTo(x+24,175+(x%3)*12);ctx.lineTo(x+49,280);ctx.closePath();ctx.fill();ctx.strokeStyle="#d8fbff";ctx.stroke();}}
- else{for(let x=60;x<800;x+=145){ctx.fillStyle="#4c263d";ctx.fillRect(x,190,38,190);ctx.fillStyle="#ff713d";ctx.globalAlpha=.5;ctx.fillRect(x+8,205,8,145);ctx.fillRect(x+22,220,7,130);ctx.globalAlpha=1;}ctx.fillStyle="#ff8a45";ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(670,100,58,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
- // تضاريس خلفية متعددة الطبقات
- for(let layer=0;layer<3;layer++){ctx.fillStyle=[p.rock,p.sky[1],p.rock][layer];ctx.globalAlpha=.22+layer*.12;ctx.beginPath();ctx.moveTo(0,330+layer*34);for(let x=0;x<=800;x+=50)ctx.lineTo(x,245+layer*38+Math.sin((x+s.index*31+layer*57)/83)*25);ctx.lineTo(800,480);ctx.lineTo(0,480);ctx.closePath();ctx.fill();}
- ctx.globalAlpha=1;
- // زخارف العالم
- for(let i=0;i<9;i++){const x=(i*103+s.index*19)%790+5;ctx.globalAlpha=.35;ctx.strokeStyle=p.decor;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,70+(i*47)%230,8+(i%4)*4,0,Math.PI*2);ctx.stroke();}
- ctx.globalAlpha=1;
- function block(r,color){ctx.fillStyle=color;ctx.fillRect(...r);ctx.fillStyle="rgba(255,255,255,.25)";ctx.fillRect(r[0]+2,r[1]+2,Math.max(0,r[2]-4),4);ctx.fillStyle="rgba(0,0,0,.2)";ctx.fillRect(r[0],r[1]+r[3]-5,r[2],5);}
- s.walls.forEach(r=>block(r,p.rock));
- s.platforms.forEach((r,i)=>{block(r,p.platform);ctx.fillStyle=p.accent;ctx.globalAlpha=.6;ctx.fillRect(r[0]+5,r[1]-3,r[2]-10,3);ctx.globalAlpha=1;});
- s.water.forEach(r=>{const g=ctx.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,"#a8f4ff");g.addColorStop(.18,p.water);g.addColorStop(1,"#073c83");ctx.fillStyle=g;ctx.shadowColor=p.water;ctx.shadowBlur=15;ctx.fillRect(...r);ctx.shadowBlur=0;ctx.strokeStyle="#d9ffff";ctx.lineWidth=2;ctx.beginPath();for(let x=r[0];x<=r[0]+r[2];x+=5){const y=r[1]+7+Math.sin(x*.09+Date.now()*.004)*3;if(x===r[0])ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();for(let j=0;j<5;j++){const x=r[0]+((j*31+Date.now()*.018)%(r[2]-8));const y=r[1]+15+(j*7)%20;ctx.globalAlpha=.35;ctx.fillStyle="#eaffff";ctx.beginPath();ctx.arc(x,y,2+(j%2),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;});
- s.lava.forEach(r=>{const g=ctx.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,"#fff1a1");g.addColorStop(.2,p.lava);g.addColorStop(1,"#7e1729");ctx.fillStyle=g;ctx.shadowColor=p.lava;ctx.shadowBlur=18;ctx.fillRect(...r);ctx.shadowBlur=0;for(let j=0;j<8;j++){const x=r[0]+((j*23+Date.now()*.025)%(r[2]-5));const y=r[1]+5+Math.sin(Date.now()*.006+j)*5;ctx.fillStyle=j%2?p.accent:"#fff0b0";ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y,2+(j%3),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;});
- const all=currentPlayers(),plate=s.plate;
- const pressed=all.some(q=>q&&rect(q,{x:plate[0],y:plate[1],w:plate[2],h:plate[3]}));
- s.switches.forEach((sw,i)=>{const hit=all.some((q,pi)=>q&&pi===sw.need&&rect(q,{x:sw.x,y:sw.y-15,w:sw.w,h:sw.h+15}));if(hit&&!switchesOn.includes(i)){switchesOn.push(i);if(switchesOn.length>=s.switches.length)cageOpen=true;}ctx.fillStyle=switchesOn.includes(i)?"#55f29a":(sw.need===0?"#ff8b45":"#45d9ff");ctx.fillRect(sw.x,sw.y,sw.w,sw.h);ctx.fillStyle="#fff";ctx.font="bold 11px Arial";ctx.fillText(sw.need===0?"🔥":"💧",sw.x+8,sw.y-5);});
- stageGate=Math.min(s.doors.length,switchesOn.length);s.doors.forEach((d,i)=>{if(i>=stageGate){block(d,"#9b526b");ctx.strokeStyle="#ffc0d0";ctx.lineWidth=2;ctx.strokeRect(...d);}});
- s.spikes.forEach(r=>{ctx.fillStyle="#e7edf5";for(let x=r[0];x<r[0]+r[2];x+=14){ctx.beginPath();ctx.moveTo(x,r[1]+r[3]);ctx.lineTo(x+7,r[1]);ctx.lineTo(x+14,r[1]+r[3]);ctx.fill();}});
- if(s.cage&&!cageOpen){ctx.strokeStyle="#e8d5a5";ctx.lineWidth=5;ctx.strokeRect(s.cage.x,s.cage.y,s.cage.w,s.cage.h);for(let x=s.cage.x+12;x<s.cage.x+s.cage.w;x+=16){ctx.beginPath();ctx.moveTo(x,s.cage.y);ctx.lineTo(x,s.cage.y+s.cage.h);ctx.stroke();}ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.fillText("محتجز!",s.cage.x+8,s.cage.y-8);}
- if(pressed)doorUnlocked=true;
- ctx.save();ctx.shadowColor=p.accent;ctx.shadowBlur=pressed?18:5;block(plate,pressed?"#4ade80":p.accent);ctx.restore();
- block(s.door,doorUnlocked?"#4ade80":p.rock);
- // بوابة مضيئة
- ctx.strokeStyle=p.accent;ctx.lineWidth=4;ctx.strokeRect(s.door[0]-3,s.door[1]-3,s.door[2]+6,s.door[3]+6);
- ctx.fillStyle=p.accent;ctx.shadowColor=p.accent;ctx.shadowBlur=18;ctx.fillRect(...s.exit);ctx.shadowBlur=0;
- ctx.fillStyle="#fff";ctx.font="bold 14px Arial";ctx.fillText("EXIT",s.exit[0]-1,s.exit[1]-10);
- // شخصيات مرسومة بتفاصيل بدل المربعات
- for(let i=0;i<2;i++){
-  const q=all[i];if(!q)continue;
-  const fire=i===0,main=fire?"#ff713b":"#38c8f4",light=fire?"#ffd18a":"#b9f4ff",dark=fire?"#a82e27":"#1263a7";
-  ctx.save();ctx.translate(q.x+q.w/2,q.y+q.h/2);
-  ctx.shadowColor=main;ctx.shadowBlur=17;
-  ctx.fillStyle=dark;ctx.beginPath();ctx.roundRect(-12,-7,24,22,9);ctx.fill();
-  ctx.shadowBlur=0;
-  ctx.fillStyle=main;ctx.beginPath();ctx.roundRect(-11,-9,22,20,8);ctx.fill();
-  ctx.fillStyle=light;ctx.beginPath();ctx.arc(0,-12,10,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=fire?"#ff8b38":"#48d7ff";ctx.beginPath();
-  if(fire){ctx.moveTo(-9,-18);ctx.quadraticCurveTo(-15,-32,-4,-27);ctx.quadraticCurveTo(0,-39,6,-25);ctx.quadraticCurveTo(15,-29,10,-16);}
-  else{ctx.moveTo(-10,-19);ctx.quadraticCurveTo(-17,-31,-5,-28);ctx.quadraticCurveTo(0,-36,6,-27);ctx.quadraticCurveTo(15,-30,10,-18);}
-  ctx.fill();
-  ctx.fillStyle="#182033";ctx.beginPath();ctx.arc(-3,-13,1.8,0,Math.PI*2);ctx.arc(4,-13,1.8,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-8,3,.15,Math.PI-.15);ctx.stroke();
-  ctx.fillStyle=light;ctx.fillRect(-8,10,6,5);ctx.fillRect(2,10,6,5);
-  ctx.restore();
- }
- $("levelLabel").textContent=(mode==="online"?"أونلاين":"أوفلاين")+" • الشابتر "+s.chapter+" — "+s.chapterName+" • "+(level+1)+"/30";
- return {pressed,s,all};
-}
-function loop(){
-if(!gameRunning)return;
-const s=stageList()[Math.min(level,stageList().length-1)];
-let controlled=mode==="offline"?players[active]:players[slot-1];
-const dir=(keys.right?1:0)-(keys.left?1:0);
-movePlayer(controlled,dir,keys.jump,s,mode==="online"?(slot===1?65:110):(active===0?65:110));
-if(mode==="online"&&Date.now()-sendTimer>80){sendPosition();sendTimer=Date.now()}
-const state=draw();
-const all=state.all;
-const hazards=[];
-s.spikes.forEach(r=>hazards.push({r,type:"spike"}));
-s.water.forEach(r=>hazards.push({r,type:"water"}));
-s.lava.forEach(r=>hazards.push({r,type:"lava"}));
-for(let i=0;i<2;i++){
-const p=all[i];if(!p)continue;
-for(const h of hazards){
-if(rect(p,{x:h.r[0],y:h.r[1],w:h.r[2],h:h.r[3]})&&
-((h.type==="water"&&i===0)||(h.type==="lava"&&i===1)||h.type==="spike")){
-if(mode==="offline"){players[i].x=i===0?65:110;players[i].y=380;players[i].vx=0;players[i].vy=0}
-else if(i===slot-1){controlled.x=slot===1?65:110;controlled.y=380;controlled.vx=0;controlled.vy=0}
-}
-}
-}
-const doorOpen=stageGate>=s.doors.length;
-if(doorOpen&&all[0]&&all[1]){
-const exit={x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]};
-if(rect(all[0],exit)&&rect(all[1],exit)){
-if(mode==="offline"||slot===1)nextLevel();
-}
-}
-animationFrame=requestAnimationFrame(loop);
-}
-// كل زر يحتفظ بحالته مستقلاً؛ يمكن ضغط الاتجاه والقفز معًا باللمس.
-document.querySelectorAll(".ctrl").forEach(btn=>{
- const k=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(btn.setPointerCapture)btn.setPointerCapture(e.pointerId);
-  keys[k]=true;
- });
- const release=e=>{
-  e.preventDefault();
-  keys[k]=false;
- };
- ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,release));
-});
-window.addEventListener("keydown",e=>{
-if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
-if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
-if(e.key==="ArrowUp"||e.key===" ")keys.jump=true;
-if(e.key==="Tab"&&mode==="offline"){e.preventDefault();switchPlayer()}
-});
-window.addEventListener("keyup",e=>{
-if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
-if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
-if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;
-});
-window.addEventListener("pagehide",()=>{
-saveOfflineProgress();
-if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});
-});
-updateProfile();window.showLeaderboard=showLeaderboard;window.ownerAccess=ownerAccess;
-window.startOffline=startOffline;
-window.showOnline=showOnline;
-window.backHome=backHome;
-window.createRoom=createRoom;
-window.joinRoom=joinRoom;
-window.toggleReady=toggleReady;
-window.switchPlayer=switchPlayer;
-window.selectAnyStage=selectAnyStage;
+const stages=layouts.map((v,i)=>({...v,world:Math.floor(i/10),name:worlds[Math.floor(i/10)].name+" — "+(i%10+1),exit:[740,365,34,75]}));
+function makePlayers(){players=[{x:45,y:395,vx:0,vy:0,w:25,h:34,ground:false},{x:85,y:395,vx:0,vy:0,w:25,h:34,ground:false}];activated=new Set();}
+function show(id){["home","online","lobby"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("game").classList.add("hidden");}
+function profile(){const n=localStorage.getItem("fw_player_name")||"لاعب";const best=Number(localStorage.getItem("ember_best")||0);$("profile").textContent="اللاعب: "+n+" · أفضل مرحلة: "+best+"/30";}
+function toast(title,txt,btn,fn){$("toastTitle").textContent=title;$("toastText").textContent=txt;$("toastBtn").textContent=btn;$("toast").classList.remove("hidden");$("toastBtn").onclick=()=>{$("toast").classList.add("hidden");fn?.()};}
+async function authUser(){if(auth.currentUser)return auth.currentUser;return (await signInAnonymously(auth)).user;}
+async function playerName(){let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسم اللاعب");if(n===null)return false;n=n.trim().slice(0,18);if(!n){alert("اكتب اسمًا صحيحًا");return false;}try{const u=await authUser(),key=encodeURIComponent(n.normalize("NFC").toLowerCase());const r=await runTransaction(ref(db,"playerNames/"+key),v=>v===null?{uid:u.uid,name:n}:v.uid===u.uid?v:undefined);if(r.snapshot.val()?.uid!==u.uid){alert("الاسم مستخدم، اختر اسمًا آخر من إعدادات المتصفح أو امسح الاسم المحفوظ.");return false;}localStorage.setItem("fw_player_name",n);profile();return true;}catch(e){alert("تعذر تسجيل الاسم. تأكد من تفعيل الدخول المجهول وقواعد Firebase.");return false;}}
+function showOnline(){$("online").classList.remove("hidden");$("home").classList.add("hidden");}
+function showLevels(){const v=Number(prompt("اكتب رقم المرحلة من 1 إلى 30"));if(Number.isInteger(v)&&v>=1&&v<=30){level=v-1;startGame();}}
+function showScores(){alert("أفضل مرحلة: "+(Number(localStorage.getItem("ember_best")||0))+"/30\nالتقدم محفوظ على هذا الجهاز.");}
+async function startOffline(){if(!await playerName())return;mode="offline";active=0;level=Math.max(0,Math.min(29,Number(localStorage.getItem("ember_level")||0)));makePlayers();startGame();}
+function startGame(){show("game");$("game").classList.remove("hidden");$("switchBtn").classList.toggle("hidden",mode==="online");if(mode==="online")$("switchBtn").classList.add("hidden");running=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function backHome(){running=false;cancelAnimationFrame(raf);if(unsub){unsub();unsub=null;}if(mode==="online"&&room){const path=slot===1?"rooms/"+room:"rooms/"+room+"/players/two";remove(ref(db,path)).catch(()=>{});}room="";remote=null;roomData=null;keys={left:false,right:false,jump:false};$("toast").classList.add("hidden");show("home");profile();}
+function switchPlayer(){if(mode==="offline")active=1-active;}
+function rect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function current(){if(mode==="offline")return players;const mine=players[slot-1],other=remote?{x:remote.x,y:remote.y,w:25,h:34}:null;return slot===1?[mine,other]:[other,mine];}
+function move(p,dir,jump,stage,index){p.vx=dir*3.25;if(jump&&p.ground){p.vy=-10.2;p.ground=false;}p.vy=Math.min(11,p.vy+.48);const solids=[[0,440,800,40],[0,0,20,480],[780,0,20,480],...stage.p];const gateOpen=activated.size===stage.s.length; if(!gateOpen)solids.push(...stage.d);const cage=[];let dx=p.vx,steps=Math.max(1,Math.ceil(Math.abs(dx)/3));for(let k=0;k<steps;k++){p.x+=dx/steps;for(const r of solids){if(p.x<r[0]+r[2]&&p.x+p.w>r[0]&&p.y<r[1]+r[3]&&p.y+p.h>r[1]){p.x-=dx/steps;break;}}}let dy=p.vy,ys=Math.max(1,Math.ceil(Math.abs(dy)/3));p.ground=false;for(let k=0;k<ys;k++){p.y+=dy/ys;for(const r of solids){if(p.x<r[0]+r[2]&&p.x+p.w>r[0]&&p.y<r[1]+r[3]&&p.y+p.h>r[1]){p.y-=dy/ys;if(dy>0)p.ground=true;p.vy=0;break;}}}p.x=Math.max(20,Math.min(755,p.x));if(p.y>480){p.x=index===0?45:85;p.y=395;p.vy=0;}}
+function draw(){const s=stages[level],w=worlds[s.world],bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,w.sky[0]);bg.addColorStop(1,w.sky[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(let i=0;i<34;i++){ctx.globalAlpha=.22+(i%3)*.1;ctx.fillStyle=w.glow;ctx.beginPath();ctx.arc((i*149+level*37)%800,(i*67)%280,1+i%3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+for(let layer=0;layer<3;layer++){ctx.globalAlpha=.14+layer*.08;ctx.fillStyle=w.rock;ctx.beginPath();ctx.moveTo(0,340+layer*25);for(let x=0;x<=800;x+=40)ctx.lineTo(x,260+layer*36+Math.sin((x+level*19+layer*31)/75)*22);ctx.lineTo(800,480);ctx.lineTo(0,480);ctx.fill();}ctx.globalAlpha=1;
+function block(r,c){ctx.fillStyle=c;ctx.fillRect(...r);ctx.fillStyle="#ffffff35";ctx.fillRect(r[0]+2,r[1]+2,r[2]-4,4);ctx.fillStyle="#0003";ctx.fillRect(r[0],r[1]+r[3]-5,r[2],5);}
+block([0,440,800,40],w.rock);s.p.forEach(r=>block([...r,17],w.platform));
+s.h.forEach(h=>{const [x,y,ww,hh,t]=h;const c=t==="w"?w.water:w.lava;const g=ctx.createLinearGradient(0,y,0,y+hh);g.addColorStop(0,"#fff4c9");g.addColorStop(.3,c);g.addColorStop(1,"#111b36");ctx.fillStyle=g;ctx.shadowColor=c;ctx.shadowBlur=15;ctx.fillRect(x,y,ww,hh);ctx.shadowBlur=0;});
+s.s.forEach((v,i)=>{const [x,y,need]=v;const on=activated.has(i);ctx.fillStyle=on?"#59e5a1":need===0?"#ff8b4e":"#5bd9f5";ctx.fillRect(x,y,40,13);ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.fillText(need===0?"🔥":"💧",x+13,y-6);});
+const gateOpen=activated.size===s.s.length;s.d.forEach(d=>{if(!gateOpen)block(d,"#a34f68");});
+const exit=s.exit;ctx.save();ctx.shadowColor=w.glow;ctx.shadowBlur=20;ctx.strokeStyle=w.glow;ctx.lineWidth=5;ctx.strokeRect(exit[0],exit[1],exit[2],exit[3]);ctx.fillStyle="#ffffff18";ctx.fillRect(exit[0]+5,exit[1]+5,exit[2]-10,exit[3]-10);ctx.restore();ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.fillText("EXIT",exit[0]-2,exit[1]-9);
+const all=current();s.s.forEach((v,i)=>{const [x,y,need]=v;const q=all[need];if(q&&rect(q,{x,y:y-12,w:40,h:28}))activated.add(i);});
+all.forEach((q,i)=>{if(!q)return;const fire=i===0,main=fire?"#ff713e":"#4acdf2",dark=fire?"#a82f2d":"#145b9d";ctx.save();ctx.translate(q.x+12,q.y+17);ctx.shadowColor=main;ctx.shadowBlur=15;ctx.fillStyle=dark;ctx.beginPath();ctx.roundRect(-12,-8,24,24,8);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=main;ctx.beginPath();ctx.roundRect(-10,-10,20,21,7);ctx.fill();ctx.fillStyle="#ffe1bd";ctx.beginPath();ctx.arc(0,-14,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=main;ctx.beginPath();ctx.moveTo(-8,-20);ctx.quadraticCurveTo(-14,-35,-2,-29);ctx.quadraticCurveTo(6,-39,10,-20);ctx.fill();ctx.fillStyle="#142033";ctx.fillRect(-4,-15,2,3);ctx.fillRect(3,-15,2,3);ctx.restore();});
+$("levelName").textContent="العالم "+(s.world+1)+" · "+s.name+" · "+(level+1)+"/30"+(mode==="online"?" · أونلاين":" · فردي");return all;}
+function finish(){if(level===29){localStorage.setItem("ember_best","30");toast("أسطورة! 🏆","أنهيت العوالم الثلاثة وجميع المراحل الثلاثين.","العودة",backHome);return;}level++;if(mode==="offline"){localStorage.setItem("ember_level",String(level));localStorage.setItem("ember_best",String(Math.max(level+1,Number(localStorage.getItem("ember_best")||0))));}if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(()=>{});activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}
+function loop(){if(!running)return;const s=stages[level],mine=mode==="offline"?players[active]:players[slot-1];const dir=(keys.right?1:0)-(keys.left?1:0);move(mine,dir,keys.jump,s,mode==="offline"?active:slot-1);if(mode==="online"&&Date.now()-lastSend>90){update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{x:mine.x,y:mine.y}).catch(()=>{});lastSend=Date.now();}const all=draw();
+for(let i=0;i<2;i++){const p=all[i];if(!p)continue;for(const h of s.h){const [x,y,w,hh,t]=h;if(rect(p,{x,y,w,h:hh})&&((t==="w"&&i===0)||(t==="l"&&i===1))){if(mode==="offline"){players[i].x=i===0?45:85;players[i].y=395;players[i].vx=players[i].vy=0;}else if(i===slot-1){mine.x=slot===1?45:85;mine.y=395;mine.vx=mine.vy=0;}}}}
+if(activated.size===s.s.length&&all[0]&&all[1]&&rect(all[0],{x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]})&&rect(all[1],{x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]})){if(mode==="offline"||slot===1)finish();}
+raf=requestAnimationFrame(loop);}
+async function createRoom(){if(!await playerName())return;$("onlineStatus").textContent="جاري إنشاء الغرفة…";room=Math.random().toString(36).slice(2,8).toUpperCase();slot=1;mode="online";level=0;try{await authUser();await set(ref(db,"rooms/"+room),{level:0,players:{one:{x:45,y:395,ready:false},two:null},created:Date.now()});$("roomCode").value=room;$("lobbyCode").textContent="رمز الغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة. تحقق من Firebase Authentication وRules.";}}
+async function joinRoom(){if(!await playerName())return;room=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(room)){$("onlineStatus").textContent="اكتب رمزًا من 6 أحرف.";return;}try{await authUser();const r=await runTransaction(ref(db,"rooms/"+room+"/players/two"),v=>v===null?{x:85,y:395,ready:false}:undefined);if(!r.committed){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}slot=2;mode="online";$("lobbyCode").textContent="انضممت للغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر الدخول. تحقق من اتصال Firebase.";}}
+function enterLobby(){ready=false;started=false;show("lobby");$("readyBtn").textContent="أنا جاهز";if(unsub)unsub();unsub=onValue(ref(db,"rooms/"+room),snap=>{if(!snap.exists())return;roomData=snap.val();const a=roomData.players?.one,b=roomData.players?.two;$("oneState").textContent=a?(a.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب";$("twoState").textContent=b?(b.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب الآخر";if(a&&b&&a.ready&&b.ready&&!started){started=true;level=roomData.level||0;makePlayers();startGame();if(unsub){unsub();unsub=null;}unsub=onValue(ref(db,"rooms/"+room),s=>{if(!s.exists())return;roomData=s.val();remote=slot===1?roomData.players?.two:roomData.players?.one;if(Number(roomData.level)!==level){level=Number(roomData.level)||0;activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}});}});}
+async function toggleReady(){try{ready=!ready;$("readyBtn").textContent=ready?"إلغاء الجاهزية":"أنا جاهز";await update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{ready});}catch(e){$("lobbyCode").textContent="تعذر تحديث الجاهزية. تحقق من قواعد Firebase.";}}
+document.querySelectorAll(".ctrl").forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys[k]=true;};const up=e=>{e.preventDefault();keys[k]=false;};b.addEventListener("pointerdown",down);["pointerup","pointercancel","lostpointercapture"].forEach(t=>b.addEventListener(t,up));});
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;if(e.key==="ArrowRight"||e.key==="d")keys.right=true;if(e.key==="ArrowUp"||e.key===" ")keys.jump=true;if(e.key==="Tab"&&mode==="offline"){e.preventDefault();switchPlayer();}});
+addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;if(e.key==="ArrowRight"||e.key==="d")keys.right=false;if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;});
+addEventListener("pagehide",()=>{running=false;if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});});
+window.startOffline=startOffline;window.showOnline=showOnline;window.backHome=backHome;window.createRoom=createRoom;window.joinRoom=joinRoom;window.toggleReady=toggleReady;window.switchPlayer=switchPlayer;window.showLevels=showLevels;window.showScores=showScores;profile();
 </script>
-</body>
-</html>
+</body></html>
