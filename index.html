@@ -60,7 +60,7 @@ small{color:#aab8cf}
 <div id="home" class="screen">
 <h1>🔥 FIRE & WATER 💧</h1>
 <p>مغامرة النار والماء</p>
-<small class="gameBadge">✦ 60 مرحلة • 6 عوالم • مغامرتان ✦</small>
+<small class="gameBadge">✦ 3 شابترات • 30 مرحلة • ألغاز تعاونية ✦</small><div style="background:#ffffff12;padding:10px 16px;border-radius:12px;text-align:center"><div id="profileName">اللاعب: زائر</div><small id="profileStats">التقدم واللعب</small></div><button onclick="showLeaderboard()">🏆 لوحة الصدارة</button><button onclick="ownerAccess()">🔐 خاص للمالك</button><small id="ownerStatus"></small>
 <button onclick="startOffline()">اللعب بدون إنترنت</button>
 <button onclick="showOnline()">اللعب أونلاين</button>
 <small>العب بشخصيتين أو مع صديقك</small>
@@ -139,6 +139,7 @@ let players=[
 {x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
 ];
 let camera=0,notice="",noticeTime=0,doorUnlocked=false,animationFrame=0;
+let stageGate=0,switchesOn=[],cageOpen=false,ownerMode=localStorage.getItem("fw_owner_mode")==="on";
 
 
 const palettes=[
@@ -159,7 +160,7 @@ const patterns=[
 ];
 function makeStages(pack){
  return Array.from({length:30},(_,i)=>{
-  const biome=Math.floor(i/5),step=i%5,pal=palettes[(biome+(pack==="online"?2:0))%palettes.length];
+  const biome=Math.floor(i/10),step=i%10,pal=palettes[(biome*2+(pack==="online"?2:0))%palettes.length];
   const base=patterns[(step+biome)%patterns.length];
   const shift=((i*17+(pack==="online"?13:0))%31)-15;
   const platforms=base.map((p,j)=>[Math.max(45,Math.min(690,p[0]+(j%2?shift:-shift))),p[1]+((i+j*3)%3)*12,p[2]-(i%3)*7,18]);
@@ -172,10 +173,10 @@ function makeStages(pack){
   const walls=[[0,440,800,40],[0,0,20,480],[780,0,20,480]];
   const plateX=650;
   return {
-   name:pal.name+" • "+(step+1),
+   name:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome]+" • "+(step+1),chapter:biome+1,chapterName:["معبد الأدغال","مملكة الجليد","حصن البركان"][biome],
    biome,pack,index:i,palette:pal,
    walls,platforms,water,lava,
-   plate:[plateX,420,38,20],door:[700,330,25,110],exit:[735,380,35,60],
+   plate:[plateX,420,38,20],switches:Array.from({length:1+(step%3)},(_,n)=>({x:210+n*180,y:420,w:34,h:18,need:(step+n+biome)%2})),doors:Array.from({length:1+(step%3)},(_,n)=>[300+n*155,300-(n%2)*55,24,140]),spikes:step%2===0?[[210,420,65,20],[500,420,55,20]]:[[365,420,90,20]],cage:step%4===0?{x:560,y:300,w:70,h:120}:null,door:[700,330,25,110],exit:[735,380,35,60],
    stars:5+(i%6),variant:(i+biome*3+(pack==="online"?7:0))%6
   };
  });
@@ -184,6 +185,9 @@ const offlineLevels=makeStages("offline");
 const onlineLevels=makeStages("online");
 function stageList(){return mode==="online"?onlineLevels:offlineLevels;}
 
+function updateProfile(){const n=localStorage.getItem("fw_player_name")||"زائر";const p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");$("profileName").textContent="اللاعب: "+n;$("profileStats").textContent="أفضل مرحلة: "+(Math.max(Number(p.best)||0,Number(p.level)||0)+1)+"/30 • مرات اللعب: "+(Number(localStorage.getItem("fw_plays_"+n))||0);$("ownerStatus").textContent=ownerMode?"خاص للمالك: تشغيل":"خاص للمالك: إيقاف";}
+function showLeaderboard(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("fw_progress_")){const n=k.slice(12),p=JSON.parse(localStorage.getItem(k)||"{}");a.push({n,b:Math.max(Number(p.best)||0,Number(p.level)||0),c:Number(localStorage.getItem("fw_plays_"+n))||0});}}a.sort((x,y)=>y.b-x.b);alert("🏆 أفضل اللاعبين\n"+(a.length?a.slice(0,10).map((x,i)=>(i+1)+". "+x.n+" — المرحلة "+(x.b+1)+" — لعب "+x.c+" مرة").join("\n"):"لا يوجد لاعبين بعد"));}
+function ownerAccess(){const c=prompt("أدخل كود المالك");if(c===null)return;if(c!=="37204600"){alert("الكود غير صحيح");return}ownerMode=!ownerMode;localStorage.setItem("fw_owner_mode",ownerMode?"on":"off");if(!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر",p=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=Math.max(0,Math.min(29,Number(p.level)||0));}updateProfile();alert(ownerMode?"تم تشغيل وضع المالك":"تم إيقاف وضع المالك والعودة لتقدمك");}
 function showOnline(){
 $("home").classList.add("hidden");
 $("online").classList.remove("hidden");
@@ -204,7 +208,8 @@ if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;}
 room="";remote=null;roomData=null;lobbyReady=false;lobbyStarted=false;keys={left:false,right:false,jump:false};
 }
 function startOffline(){
-mode="offline";level=0;active=0;
+let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسمك قبل اللعب");if(n===null)return;n=n.trim().slice(0,18);if(!n){alert("اكتب اسمًا");return}localStorage.setItem("fw_player_name",n);let save=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");level=ownerMode?0:Math.max(0,Math.min(29,Number(save.level)||0));localStorage.setItem("fw_plays_"+n,String((Number(localStorage.getItem("fw_plays_"+n))||0)+1));updateProfile();
+mode="offline";active=0;
 $("roomInfo").textContent="";
 $("lobby").classList.add("hidden");
 resetPlayers();
@@ -215,7 +220,7 @@ $("switchBtn").classList.remove("hidden");
 gameRunning=true;animationFrame=requestAnimationFrame(loop);
 }
 function resetPlayers(){
-doorUnlocked=false;
+doorUnlocked=false;stageGate=0;switchesOn=[];cageOpen=false;
 players=[
 {x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false},
 {x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
@@ -361,11 +366,12 @@ $("message").classList.remove("hidden");
 $("msgButton").onclick=()=>{$("message").classList.add("hidden");action()};
 }
 function nextLevel(){
+if(mode==="offline"&&!ownerMode){const n=localStorage.getItem("fw_player_name")||"زائر";const old=JSON.parse(localStorage.getItem("fw_progress_"+n)||"{}");localStorage.setItem("fw_progress_"+n,JSON.stringify({level:Math.min(29,level+1),best:Math.max(Number(old.best)||0,level+1)}));}
 if(level>=stageList().length-1){
 showMessage("فزت! 🏆","أنهيت جميع المراحل.","العودة للقائمة",backHome);
 return;
 }
-level++;
+level++;stageGate=0;switchesOn=[];cageOpen=false;updateProfile();
 if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(e=>showMessage("مشكلة اتصال",e.message,"حسنًا",()=>{}));
 resetPlayers();
 }
@@ -390,6 +396,10 @@ function draw(){
  s.lava.forEach(r=>{ctx.fillStyle=p.lava;ctx.fillRect(...r);ctx.fillStyle=p.accent;for(let x=r[0]+5;x<r[0]+r[2]-5;x+=18)ctx.fillRect(x,r[1]+4+(x%3)*2,9,3);});
  const all=currentPlayers(),plate=s.plate;
  const pressed=all.some(q=>q&&rect(q,{x:plate[0],y:plate[1],w:plate[2],h:plate[3]}));
+ s.switches.forEach((sw,i)=>{const hit=all.some((q,pi)=>q&&pi===sw.need&&rect(q,{x:sw.x,y:sw.y-15,w:sw.w,h:sw.h+15}));if(hit&&!switchesOn.includes(i)){switchesOn.push(i);if(switchesOn.length>=s.switches.length)cageOpen=true;}ctx.fillStyle=switchesOn.includes(i)?"#55f29a":(sw.need===0?"#ff8b45":"#45d9ff");ctx.fillRect(sw.x,sw.y,sw.w,sw.h);ctx.fillStyle="#fff";ctx.font="bold 11px Arial";ctx.fillText(sw.need===0?"🔥":"💧",sw.x+8,sw.y-5);});
+ stageGate=Math.min(s.doors.length,switchesOn.length);s.doors.forEach((d,i)=>{if(i>=stageGate){block(d,"#9b526b");ctx.strokeStyle="#ffc0d0";ctx.lineWidth=2;ctx.strokeRect(...d);}});
+ s.spikes.forEach(r=>{ctx.fillStyle="#e7edf5";for(let x=r[0];x<r[0]+r[2];x+=14){ctx.beginPath();ctx.moveTo(x,r[1]+r[3]);ctx.lineTo(x+7,r[1]);ctx.lineTo(x+14,r[1]+r[3]);ctx.fill();}});
+ if(s.cage&&!cageOpen){ctx.strokeStyle="#e8d5a5";ctx.lineWidth=5;ctx.strokeRect(s.cage.x,s.cage.y,s.cage.w,s.cage.h);for(let x=s.cage.x+12;x<s.cage.x+s.cage.w;x+=16){ctx.beginPath();ctx.moveTo(x,s.cage.y);ctx.lineTo(x,s.cage.y+s.cage.h);ctx.stroke();}ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.fillText("محتجز!",s.cage.x+8,s.cage.y-8);}
  if(pressed)doorUnlocked=true;
  ctx.save();ctx.shadowColor=p.accent;ctx.shadowBlur=pressed?18:5;block(plate,pressed?"#4ade80":p.accent);ctx.restore();
  block(s.door,doorUnlocked?"#4ade80":p.rock);
@@ -416,7 +426,7 @@ function draw(){
   ctx.fillStyle=light;ctx.fillRect(-8,10,6,5);ctx.fillRect(2,10,6,5);
   ctx.restore();
  }
- $("levelLabel").textContent=(mode==="online"?"أونلاين":"أوفلاين")+" • "+(level+1)+"/30 • "+s.name;
+ $("levelLabel").textContent=(mode==="online"?"أونلاين":"أوفلاين")+" • الشابتر "+s.chapter+" — "+s.chapterName+" • "+(level+1)+"/30;
  return {pressed,s,all};
 }
 function loop(){
@@ -429,6 +439,7 @@ if(mode==="online"&&Date.now()-sendTimer>80){sendPosition();sendTimer=Date.now()
 const state=draw();
 const all=state.all;
 const hazards=[];
+s.spikes.forEach(r=>hazards.push({r,type:"spike"}));
 s.water.forEach(r=>hazards.push({r,type:"water"}));
 s.lava.forEach(r=>hazards.push({r,type:"lava"}));
 for(let i=0;i<2;i++){
@@ -441,7 +452,7 @@ else if(i===slot-1){controlled.x=slot===1?65:110;controlled.y=380;controlled.vx=
 }
 }
 }
-const doorOpen=doorUnlocked;
+const doorOpen=stageGate>=s.doors.length;
 if(doorOpen&&all[0]&&all[1]){
 const exit={x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]};
 if(rect(all[0],exit)&&rect(all[1],exit)){
@@ -469,6 +480,7 @@ if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;
 window.addEventListener("pagehide",()=>{
 if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});
 });
+updateProfile();window.showLeaderboard=showLeaderboard;window.ownerAccess=ownerAccess;
 window.startOffline=startOffline;
 window.showOnline=showOnline;
 window.backHome=backHome;
