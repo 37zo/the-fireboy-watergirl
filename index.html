@@ -51,7 +51,7 @@ small{color:#aab8cf}
 <div id="game">
 <div id="top">
 <button onclick="backHome()">القائمة</button>
-<strong id="levelLabel">المرحلة 1</strong>
+<strong id="levelLabel">المرحلة 1</strong><small id="roomInfo" style="color:#ffe08a;font-size:12px"></small>
 <button onclick="switchPlayer()" id="switchBtn">تبديل الشخصية</button>
 </div>
 <div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
@@ -193,6 +193,7 @@ room="";remote=null;
 }
 function startOffline(){
 mode="offline";level=0;active=0;
+$("roomInfo").textContent="";
 resetPlayers();
 $("home").classList.add("hidden");
 $("online").classList.add("hidden");
@@ -249,6 +250,7 @@ level=0;resetPlayers();
 $("home").classList.add("hidden");
 $("online").classList.add("hidden");
 $("game").style.display="flex";
+$("roomInfo").textContent=mode==="online"?(slot===1?"رمز الغرفة: "+room:"متصل بالغرفة: "+room):"";
 $("switchBtn").classList.toggle("hidden",mode==="online");
 gameRunning=true;
 if(unsubscribe)unsubscribe();
