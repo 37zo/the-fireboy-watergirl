@@ -194,7 +194,9 @@ function showOnline(){
 $("home").classList.add("hidden");
 $("online").classList.remove("hidden");
 }
+function saveOfflineProgress(){if(mode!=="offline"||ownerMode)return;const n=localStorage.getItem("fw_player_name");if(!n)return;const key="fw_progress_"+n,old=JSON.parse(localStorage.getItem(key)||"{}");localStorage.setItem(key,JSON.stringify({level:Math.max(0,Math.min(29,level)),best:Math.max(Number(old.best)||0,level)}));updateProfile();}
 function backHome(){
+saveOfflineProgress();
 gameRunning=false;
 if(unsubscribe){unsubscribe();unsubscribe=null}
 if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
@@ -341,7 +343,7 @@ function movePlayer(p,dir,jump,stage,spawnX,playerIndex){
  for(let k=0;k<steps;k++){p.x+=sx;let hit=false;for(const r of solids.concat(closed)){if(collides(p.x,p.y,r)){p.x-=sx;hit=true;break;}}if(hit)break;}
  // حركة عمودية منفصلة مع تصادم أرضي وسقوف
  let dy=p.vy,ys=Math.max(1,Math.ceil(Math.abs(dy)/3)),sy=dy/ys;p.ground=false;
- for(let k=0;k<ys;k++){p.y+=sy;let hit=false;for(const r of solids){if(collides(p.x,p.y,r)){p.y-=sy;if(sy>0)p.ground=true;p.vy=0;hit=true;break;}}if(hit)break;}
+ for(let k=0;k<ys;k++){p.y+=sy;let hit=false;for(const r of solids.concat(closed)){if(collides(p.x,p.y,r)){p.y-=sy;if(sy>0)p.ground=true;p.vy=0;hit=true;break;}}if(hit)break;}
  p.x=Math.max(20,Math.min(780-p.w,p.x));
  if(p.y>490){p.x=spawnX;p.y=380;p.vx=0;p.vy=0;}
 }
@@ -481,6 +483,7 @@ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
 if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;
 });
 window.addEventListener("pagehide",()=>{
+saveOfflineProgress();
 if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});
 });
 updateProfile();window.showLeaderboard=showLeaderboard;window.ownerAccess=ownerAccess;
