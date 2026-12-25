@@ -42,7 +42,7 @@ small{color:#aab8cf}
 <div id="online" class="screen hidden">
 <h1>اللعب أونلاين 🌐</h1>
 <button onclick="createRoom()">إنشاء غرفة جديدة</button>
-<input id="roomCode" maxlength="5" placeholder="رمز الغرفة">
+<input id="roomCode" maxlength="20" placeholder="رمز الغرفة (20 حرفًا)">
 <button onclick="joinRoom()">دخول الغرفة</button>
 <button onclick="backHome()">رجوع</button>
 <div id="onlineStatus"></div>
@@ -206,7 +206,7 @@ players=[
 {x:110,y:380,vx:0,vy:0,w:25,h:34,ground:false}
 ];
 }
-function randomCode(){return Math.random().toString(36).substring(2,7).toUpperCase()}
+function randomCode(){const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase()}
 async function createRoom(){
 $("onlineStatus").textContent="جاري إنشاء الغرفة...";
 room=randomCode();slot=1;mode="online";level=0;
@@ -224,7 +224,7 @@ $("onlineStatus").textContent="رمز غرفتك: "+room+" — أرسله لصد
 }
 async function joinRoom(){
 room=$("roomCode").value.trim().toUpperCase();
-if(room.length!==5){$("onlineStatus").textContent="اكتب رمزًا من 5 أحرف";return}
+if(room.length!==20){$("onlineStatus").textContent="اكتب رمز الغرفة كاملًا (20 حرفًا)";return}
 $("onlineStatus").textContent="جاري البحث عن الغرفة...";
 try{
 await ensureAuth();
