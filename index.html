@@ -276,7 +276,7 @@ watchLobby();
 }catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة: "+(e.message||"تحقق من تفعيل الدخول المجهول وقواعد Firebase")}
 }
 async function joinRoom(){
-if(!ensurePlayerName())return;
+if(!await ensurePlayerName())return;
 room=$("roomCode").value.trim().toUpperCase();
 if(room.length!==20){$("onlineStatus").textContent="اكتب رمز الغرفة كاملًا (20 حرفًا)";return}
 $("onlineStatus").textContent="جاري البحث عن الغرفة...";
