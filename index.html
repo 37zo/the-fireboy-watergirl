@@ -93,7 +93,7 @@ const $=id=>document.getElementById(id);
 const canvas=$("canvas"),ctx=canvas.getContext("2d");
 const W=800,H=480,T=40;
 let mode="offline",room="",slot=1,active=0,level=0,remote=null,roomData=null;
-let unsubscribe=null,sendTimer=0,gameRunning=false;
+let unsubscribe=null,waitUnsubscribe=null,sendTimer=0,gameRunning=false;
 let keys={left:false,right:false,jump:false};
 let players=[
 {x:65,y:380,vx:0,vy:0,w:25,h:34,ground:false},
@@ -183,6 +183,7 @@ $("online").classList.remove("hidden");
 function backHome(){
 gameRunning=false;
 if(unsubscribe){unsubscribe();unsubscribe=null}
+if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
 $("game").style.display="none";
 $("online").classList.add("hidden");
 $("home").classList.remove("hidden");
@@ -219,8 +220,16 @@ players:{one:{x:65,y:380,alive:true},two:null},
 created:Date.now()
 });
 $("roomCode").value=room;
-await enterGame();
-$("onlineStatus").textContent="رمز غرفتك: "+room+" — أرسله لصديقك";
+$("onlineStatus").textContent="غرفتك جاهزة! أرسل الرمز لصديقك وانتظر دخوله: "+room;
+if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
+waitUnsubscribe=onValue(ref(db,"rooms/"+room),s=>{
+if(!s.exists()){if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null} $("onlineStatus").textContent="انتهت الغرفة";return}
+if(s.val().players?.two){
+if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
+$("onlineStatus").textContent="دخل صديقك! جاري بدء اللعبة...";
+enterGame();
+}
+});
 }catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة: "+(e.message||"تحقق من تفعيل الدخول المجهول وقواعد Firebase")}
 }
 async function joinRoom(){
@@ -246,6 +255,7 @@ await enterGame();
 }catch(e){$("onlineStatus").textContent=e.message||"تعذر الدخول للغرفة"}
 }
 async function enterGame(){
+if(waitUnsubscribe){waitUnsubscribe();waitUnsubscribe=null}
 level=0;resetPlayers();
 $("home").classList.add("hidden");
 $("online").classList.add("hidden");
