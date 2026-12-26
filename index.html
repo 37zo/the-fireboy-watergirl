@@ -1,60 +1,226 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b32"><title>ولد النار وبنت الماء</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d18">
+<title>EMBER & TIDE — مغامرة النار والماء</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b32;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:none}button{font:inherit;border:2px solid #ffffff35;border-radius:13px;background:#243957;color:#fff;font-weight:900;padding:10px 14px}.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(ellipse at top,#28527a,#101b32 70%)}.hidden{display:none!important}.logo{font-size:clamp(34px,9vw,66px);font-weight:1000;text-align:center;line-height:1.2}.fire{color:#ff633b}.water{color:#47d9ff}.panel{width:min(440px,100%);background:#172b47;border:1px solid #ffffff30;border-radius:20px;padding:18px;text-align:center;line-height:1.8}.play{background:linear-gradient(120deg,#ff743e,#e83d37);font-size:22px;padding:14px 35px}.game{position:absolute;inset:0;display:flex;flex-direction:column;background:#101b32}.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:#172b47;font-weight:900}.stage{color:#ffe28b}.board{flex:1;min-height:0;display:grid;place-items:center;padding:4px}canvas{width:100%;height:100%;display:block;max-height:100%}.controls{height:116px;display:flex;align-items:center;justify-content:space-between;padding:6px 12px calc(7px + env(safe-area-inset-bottom));background:#14243c;gap:8px}.side{display:flex;align-items:center;gap:8px}.who{font-size:12px;font-weight:900;writing-mode:vertical-rl}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:48px 48px;gap:4px;direction:ltr}.key{width:48px;height:48px;padding:0;border-radius:12px;background:#294361;font-size:19px;touch-action:none;user-select:none}.fireKeys .key{border-color:#ff825c88}.waterKeys .key{border-color:#4bdfff88}.jump{grid-column:2}.moveL{grid-column:1}.moveR{grid-column:3}.hint{font-size:11px;color:#bfd0e6;text-align:center}.veil{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#07101bdc;padding:18px}.veilBox{width:min(360px,100%);background:#1b3150;border:1px solid #ffffff40;border-radius:20px;padding:22px;text-align:center}.veilBox h2{margin:0 0 8px;font-size:27px}.veilBox p{color:#d2dfef;line-height:1.7}
-@media(max-height:500px){.top{height:38px}.controls{height:88px}.pad{grid-template-columns:repeat(3,38px);grid-template-rows:38px 38px}.key{width:38px;height:38px}.hint{display:none}}
-</style></head><body>
-<section id="home" class="screen"><div class="logo"><span class="fire">🔥 ولد النار</span><br><span class="water">💧 بنت الماء</span></div><div class="panel">لعبة ألغاز تعاونية<br>تحكم بالشخصيتين، اجمع الجواهر، افتح الأبواب، ووصل الاثنين للنهاية!</div><button class="play" id="start">ابدأ المغامرة</button><div class="hint">لاعبان على نفس الجهاز • 20 مرحلة</div></section>
-<section id="game" class="game hidden">
-<div class="top"><button id="homeBtn">⌂</button><span class="stage" id="stage">المرحلة 1 / 20</span><span id="gems">💎 0</span><button id="restart">↻</button></div>
-<div class="board"><canvas id="world" width="960" height="540"></canvas></div>
-<div class="controls">
-<div class="side fireKeys"><span class="who fire">ولد النار</span><div class="pad"><button class="key moveL" data-key="fl">◀</button><button class="key jump" data-key="fj">▲</button><button class="key moveR" data-key="fr">▶</button></div></div>
-<div class="hint">حرّك الشخصيتين معًا<br>واجمع الجواهر وافتح المخرجين</div>
-<div class="side waterKeys"><div class="pad"><button class="key moveL" data-key="wl">◀</button><button class="key jump" data-key="wj">▲</button><button class="key moveR" data-key="wr">▶</button></div><span class="who water">بنت الماء</span></div>
-</div>
-<div id="veil" class="veil hidden"><div class="veilBox"><h2 id="veilTitle">أحسنت!</h2><p id="veilText">وصلتما للنهاية</p><button class="play" id="continue">التالي</button><button id="again" style="margin-top:8px">إعادة المرحلة</button></div></div>
+:root{color-scheme:dark;--ink:#f4f3ed;--muted:#a9b3c5;--panel:#111a2b;--line:#ffffff20;--fire:#ff7849;--water:#55d5f3}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d17;color:var(--ink);font-family:Tahoma,Arial,sans-serif;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% 0%,#263451 0,#111a2b 43%,#080d17 100%)}
+button,input{font:inherit}button{border:1px solid #ffffff20;color:#fff;background:linear-gradient(145deg,#34435e,#1a263b);border-radius:14px;padding:13px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px #0005;transition:transform .12s,filter .12s}button:active{transform:scale(.97);filter:brightness(1.2)}button:disabled{opacity:.45}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;overflow:auto}
+.hidden{display:none!important}
+.brand{font-size:clamp(34px,8vw,64px);font-weight:1000;letter-spacing:1px;line-height:1;text-align:center;text-shadow:0 5px 35px #0009}
+.brand em{font-style:normal;color:var(--fire)}.brand b{color:var(--water)}
+.tagline{color:#bdc9db;margin:0;text-align:center}
+.mark{border:1px solid #ffffff22;border-radius:99px;background:#ffffff0b;padding:8px 14px;color:#dce7f6;font-size:12px;letter-spacing:1px}
+.panel{width:min(440px,94vw);padding:20px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#1c2940eF,#101827ed);box-shadow:0 24px 70px #0008}
+.actions{display:grid;gap:10px;width:min(330px,90vw)}
+.primary{background:linear-gradient(130deg,#ff9556,#c7463d)}.blue{background:linear-gradient(130deg,#42cde9,#2869ba)}.green{background:linear-gradient(130deg,#39b98b,#197457)}
+input{width:100%;padding:14px;border:1px solid #ffffff25;border-radius:12px;background:#091322;color:white;text-align:center;font-size:18px;outline:none}
+input:focus{border-color:#6edcf1}
+.note{font-size:12px;color:var(--muted);text-align:center;line-height:1.7}
+#onlineStatus{min-height:24px;color:#ffd18b;text-align:center;font-size:13px}
+#lobby{z-index:5}
+.cards{display:flex;gap:12px;width:min(500px,95vw)}
+.hero{flex:1;min-width:0;border:1px solid #ffffff25;border-radius:20px;padding:14px 8px;text-align:center;background:linear-gradient(155deg,#24334c,#111a2b)}
+.portrait{height:105px;width:90px;margin:5px auto 12px;position:relative;border-radius:28px 28px 20px 20px;box-shadow:0 0 30px currentColor}
+.portrait:before{content:"";position:absolute;left:25px;top:15px;width:40px;height:40px;border-radius:50%;background:#ffe3bd;border:3px solid #ffffff88}
+.portrait:after{content:"";position:absolute;left:12px;bottom:7px;width:66px;height:48px;border-radius:20px 20px 12px 12px;background:linear-gradient(145deg,#fff8,transparent),currentColor;border:2px solid #ffffff66}
+.fireHero{color:#ff7742;background:linear-gradient(#ffbd68,#a92d30)}.waterHero{color:#4acdf2;background:linear-gradient(#a6f6ff,#1458a0)}
+#game{position:absolute;inset:0;display:flex;flex-direction:column;background:#080e19}
+#hud{height:55px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#101a2a;border-bottom:1px solid #ffffff17}
+#hud button{padding:8px 11px;font-size:12px;white-space:nowrap}
+#levelName{font-size:12px;text-align:center;color:#e8edf7;line-height:1.5;flex:1}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:5px}
+canvas{display:block;width:100%;height:100%;max-height:calc(100vw * .6);object-fit:contain;border-radius:12px;background:#131e30;touch-action:none}
+#controls{height:112px;display:flex;align-items:center;justify-content:space-between;padding:8px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));gap:10px;background:linear-gradient(#101a2a,#0b1220);border-top:1px solid #ffffff15;direction:ltr;user-select:none;-webkit-user-select:none}
+.pad{display:flex;gap:9px}.ctrl{width:64px;height:60px;padding:0;border-radius:18px;font-size:25px;touch-action:none;user-select:none;-webkit-user-select:none}
+.jump{background:linear-gradient(145deg,#8463d5,#49318a)}.switch{background:linear-gradient(145deg,#d47b42,#85402e);font-size:12px;width:74px}
+#toast{position:absolute;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,88vw);padding:22px;border-radius:22px;text-align:center;background:#101a2bf2;border:1px solid #ffffff30;box-shadow:0 25px 80px #000b}
+#toast h2{margin:0 0 8px}#toast p{color:#c3cede;font-size:14px;line-height:1.7}
+#toast button{min-width:150px}
+@media(min-width:800px){#controls{height:95px;justify-content:center;gap:35px}.ctrl{width:70px;height:62px}#stage{padding:10px}canvas{max-height:calc((100vh - 160px) * 1.666)}}
+</style>
+</head>
+<body>
+<section id="home" class="screen">
+ <div class="mark">A CO-OP PUZZLE ADVENTURE</div>
+ <div class="brand"><em>EMBER</em> <span>&</span> <b>TIDE</b></div>
+ <p class="tagline">النار والماء — طريقان، عقلان، وبوابة واحدة.</p>
+ <div class="panel" style="text-align:center">
+  <div style="font-size:14px;color:#c5d2e6">رحلة عبر ثلاثة عوالم</div>
+  <div style="font-size:25px;font-weight:900;margin:8px">30 مرحلة مصممة</div>
+  <div class="note">معبد الغابة · قصر الجليد · قلب البركان</div>
+ </div>
+ <div class="actions">
+  <button class="primary" onclick="startOffline()">ابدأ اللعب الفردي</button>
+  <button class="blue" onclick="showOnline()">العب مع صديق أونلاين</button>
+  <button onclick="showLevels()">اختيار المرحلة</button>
+  <button onclick="showScores()">سجل تقدمك</button>
+ </div>
+ <div class="note" id="profile">احفظ تقدمك على هذا الجهاز</div>
 </section>
-<script>
-const $=id=>document.getElementById(id),c=$("world"),x=c.getContext("2d");
-const W=960,H=540,keys={fl:false,fr:false,fj:false,wl:false,wr:false,wj:false};
-let level=1,frame=0,game=null,raf=0,totalGems=0;
-const layouts=[
-{plats:[[0,490,960,50],[150,390,220,18],[470,320,190,18],[700,405,170,18]],pools:[["lava",380,490,115,50],["water",665,490,110,50]],gems:[[250,355],[550,285],[790,370]]},
-{plats:[[0,490,960,50],[90,400,170,18],[310,330,170,18],[530,400,170,18],[740,320,150,18]],pools:[["water",265,490,130,50],["lava",480,490,120,50]],gems:[[160,365],[385,295],[805,285]]},
-{plats:[[0,490,960,50],[180,410,180,18],[390,340,180,18],[600,270,180,18]],pools:[["lava",365,490,100,50],["water",565,490,100,50]],gems:[[270,375],[480,305],[690,235]]}
+<section id="online" class="screen hidden">
+ <div class="brand" style="font-size:38px">CO-OP <b>ONLINE</b></div>
+ <p class="tagline">أنشئ غرفة وشارك الرمز مع صديقك.</p>
+ <div class="panel">
+  <button class="blue" style="width:100%" onclick="createRoom()">إنشاء غرفة</button>
+  <div style="height:12px"></div>
+  <input id="roomCode" maxlength="6" placeholder="رمز الغرفة — 6 أحرف" autocomplete="off">
+  <div style="height:10px"></div>
+  <button style="width:100%" onclick="joinRoom()">دخول الغرفة</button>
+  <p id="onlineStatus"></p>
+ </div>
+ <button onclick="backHome()">رجوع</button>
+</section>
+<section id="lobby" class="screen hidden">
+ <div class="brand" style="font-size:36px">استعدوا <em>للعب</em></div>
+ <p class="tagline">كل لاعب يختار جاهز. تبدأ الجولة عندما يصبح الاثنان جاهزين.</p>
+ <div class="cards">
+  <div class="hero"><div class="portrait fireHero"></div><b>EMBER · النار</b><div id="oneState" class="note">بانتظار اللاعب</div></div>
+  <div class="hero"><div class="portrait waterHero"></div><b>TIDE · الماء</b><div id="twoState" class="note">بانتظار اللاعب</div></div>
+ </div>
+ <div class="panel" style="text-align:center"><div id="lobbyCode" style="font-weight:bold;letter-spacing:2px"></div><button id="readyBtn" class="green" style="width:100%;margin-top:12px" onclick="toggleReady()">أنا جاهز</button></div>
+ <button onclick="backHome()">إلغاء</button>
+</section>
+<section id="game" class="hidden">
+ <header id="hud">
+  <button onclick="backHome()">القائمة</button>
+  <div id="levelName">المرحلة 1</div>
+  <button id="switchBtn" onclick="switchPlayer()">تبديل</button>
+ </header>
+ <div id="stage"><canvas id="canvas" width="800" height="480"></canvas></div>
+ <div id="controls">
+  <div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div>
+  <button class="ctrl jump" data-key="jump">⬆</button>
+ </div>
+</section>
+<div id="toast" class="hidden"><h2 id="toastTitle"></h2><p id="toastText"></p><button id="toastBtn" class="primary">متابعة</button></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getDatabase,ref,set,update,onValue,remove,runTransaction,get} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyBq-oO1CzN2gbFi_xHqQonLc4JntrRCTV8",authDomain:"firewatergame-9a514.firebaseapp.com",databaseURL:"https://firewatergame-9a514-default-rtdb.europe-west1.firebasedatabase.app",projectId:"firewatergame-9a514",storageBucket:"firewatergame-9a514.firebasestorage.app",messagingSenderId:"1076537293222",appId:"1:1076537293222:web:8bbc2841db05ec2ff87767"};
+const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app);
+const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
+const W=800,H=480;
+const renderScale=matchMedia("(min-width:800px)").matches?4.8:2;canvas.width=Math.round(W*renderScale);canvas.height=Math.round(H*renderScale);ctx.setTransform(renderScale,0,0,renderScale,0,0);
+let mode="offline",room="",slot=1,level=0,active=0,players=[],remote=null,roomData=null,unsub=null;
+let ready=false,started=false,running=false,raf=0,lastSend=0,keys={left:false,right:false,jump:false},activated=new Set(),toastAction=null;
+const worlds=[
+ {name:"معبد الغابة",sky:["#0b292b","#24634e"],rock:"#294d42",platform:"#78a77a",glow:"#b7f28d",water:"#27b9d1",lava:"#ff713d",dec:"#4bd59a"},
+ {name:"قصر الجليد",sky:["#10243e","#376c91"],rock:"#345675",platform:"#9acde2",glow:"#e1fbff",water:"#39bde8",lava:"#ff7b83",dec:"#b9efff"},
+ {name:"قلب البركان",sky:["#271729","#783c32"],rock:"#57353c",platform:"#c17b57",glow:"#ffd08a",water:"#45c6ce",lava:"#ff5b32",dec:"#ffae69"}
 ];
-function build(n){const base=layouts[(n-1)%layouts.length],shift=Math.min(35,Math.floor((n-1)/3)*5);return {plats:base.plats.map(a=>[...a]),pools:base.pools.map(a=>[...a]),gems:base.gems.map(a=>[...a]),doors:[[865,444,"fire"],[910,444,"water"]],buttons:[[420,478],[540,478]],hazards:[]};}
-function reset(){const L=build(level);game={L,fire:{x:65,y:450,vx:0,vy:0,w:25,h:38,ground:false,done:false},water:{x:115,y:450,vx:0,vy:0,w:25,h:38,ground:false,done:false},gems:L.gems.map(g=>({x:g[0],y:g[1],got:false})),dead:false,won:false};$("stage").textContent="المرحلة "+level+" / 20";$("gems").textContent="💎 "+totalGems;$("veil").classList.add("hidden");}
-function rect(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h);}
-function draw(){const g=game;x.clearRect(0,0,W,H);const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#234e77");sky.addColorStop(1,"#101b32");x.fillStyle=sky;x.fillRect(0,0,W,H);
-x.fillStyle="#ffffff12";for(let i=0;i<18;i++){x.beginPath();x.arc((i*137+frame*.12)%W,55+(i%5)*35,12+(i%3)*8,0,7);x.fill();}
-for(const p of g.L.plats){rect(p[0],p[1],p[2],p[3],"#53677d");rect(p[0],p[1],p[2],5,"#b5d3e8");}
-for(const p of g.L.pools){const col=p[0]==="lava"?"#f04c24":"#28bfe8";rect(p[1],p[2],p[3],p[4],col);rect(p[1],p[2],p[3],5,p[0]==="lava"?"#ffb12e":"#b3f4ff");}
-for(const gem of g.gems){if(gem.got)continue;x.save();x.translate(gem.x,gem.y);x.rotate(Math.sin(frame/15)*.15);x.fillStyle="#ffe66b";x.strokeStyle="#fff4b0";x.lineWidth=2;x.beginPath();x.moveTo(0,-12);x.lineTo(10,0);x.lineTo(0,12);x.lineTo(-10,0);x.closePath();x.fill();x.stroke();x.restore();}
-for(const d of g.L.doors){rect(d[0],d[1],28,46,d[2]==="fire"?"#e94d2f":"#21bde8");x.strokeStyle="#fff";x.lineWidth=3;x.strokeRect(d[0],d[1],28,46);}
-drawHero(g.fire,true);drawHero(g.water,false);
-}
-function drawHero(p,isFire){x.save();x.translate(p.x,p.y);const col=isFire?"#ff552d":"#24c9f1";x.shadowColor=col;x.shadowBlur=14;x.fillStyle=col;x.strokeStyle=isFire?"#9c2c1c":"#126a9a";x.lineWidth=3;x.beginPath();x.roundRect(0,0,p.w,p.h,8);x.fill();x.stroke();x.fillStyle="#fff";x.beginPath();x.arc(8,12,3,0,7);x.arc(18,12,3,0,7);x.fill();x.fillStyle=isFire?"#ffb12e":"#a8f4ff";x.beginPath();if(isFire){x.moveTo(2,2);x.quadraticCurveTo(-6,-10,8,-9);x.quadraticCurveTo(14,-18,19,-6);x.lineTo(24,2);}else{x.moveTo(2,2);x.quadraticCurveTo(-5,-9,8,-13);x.quadraticCurveTo(18,-15,23,2);}x.fill();x.restore();}
-function physics(p,left,right,jump,isFire){const speed=3.3;if(left)p.vx=-speed;else if(right)p.vx=speed;else p.vx*=.72;if(jump&&p.ground){p.vy=-10.5;p.ground=false;}p.vy=Math.min(12,p.vy+.48);p.x+=p.vx;p.y+=p.vy;p.x=Math.max(0,Math.min(W-p.w,p.x));p.ground=false;for(const q of game.L.plats){if(p.x+p.w>q[0]&&p.x<q[0]+q[2]&&p.y+p.h>=q[1]&&p.y+p.h-p.vy<=q[1]+7&&p.vy>=0){p.y=q[1]-p.h;p.vy=0;p.ground=true;}}
-if(p.y>H+30)game.dead=true;
-for(const pool of game.L.pools){if(p.x+p.w>pool[1]&&p.x<pool[1]+pool[3]&&p.y+p.h>pool[2]&&p.y<pool[2]+pool[4]){if((isFire&&pool[0]==="water")||(!isFire&&pool[0]==="lava"))game.dead=true;}}
-}
-function update(){if(!game||game.dead||game.won)return;physics(game.fire,keys.fl,keys.fr,keys.fj,true);physics(game.water,keys.wl,keys.wr,keys.wj,false);
-for(const gem of game.gems){if(!gem.got){for(const p of [game.fire,game.water])if(Math.hypot(p.x+p.w/2-gem.x,p.y+p.h/2-gem.y)<24){gem.got=true;totalGems++;$("gems").textContent="💎 "+totalGems;break;}}}
-for(const d of game.L.doors){const p=d[2]==="fire"?game.fire:game.water;if(p.x+p.w>d[0]-5&&p.x<d[0]+30&&p.y+p.h>d[1]&&p.y<d[1]+50)p.done=true;}
-if(game.fire.done&&game.water.done){game.won=true;$("veilTitle").textContent=level===20?"أنهيت المغامرة!":"أحسنتما!";$("veilText").textContent="وصل ولد النار وبنت الماء إلى المخرج. الجواهر: "+game.gems.filter(a=>a.got).length+"/3";$("continue").textContent=level===20?"العب من جديد":"المرحلة التالية";$("veil").classList.remove("hidden");}
-if(game.dead){$("veilTitle").textContent="حاول مرة ثانية";$("veilText").textContent="انتبه: ولد النار لا يلمس الماء، وبنت الماء لا تلمس الحمم."; $("continue").textContent="إعادة المحاولة";$("veil").classList.remove("hidden");}}
-function loop(){frame++;update();draw();raf=requestAnimationFrame(loop);}
-function press(el,k){const down=e=>{e.preventDefault();keys[k]=true;};const up=e=>{e.preventDefault();keys[k]=false;};el.addEventListener("pointerdown",down);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);}
-document.querySelectorAll("[data-key]").forEach(b=>press(b,b.dataset.key));
-window.addEventListener("keydown",e=>{const m={a:"fl",d:"fr",w:"fj",ArrowLeft:"wl",ArrowRight:"wr",ArrowUp:"wj"};if(m[e.key]){keys[m[e.key]]=true;e.preventDefault();}});
-window.addEventListener("keyup",e=>{const m={a:"fl",d:"fr",w:"fj",ArrowLeft:"wl",ArrowRight:"wr",ArrowUp:"wj"};if(m[e.key])keys[m[e.key]]=false;});
-$("start").onclick=()=>{$("home").classList.add("hidden");$("game").classList.remove("hidden");level=1;totalGems=0;reset();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);};
-$("restart").onclick=reset;$("again").onclick=reset;
-$("continue").onclick=()=>{if(game.dead){reset();return;}level=level===20?1:level+1;reset();};
-$("homeBtn").onclick=()=>{cancelAnimationFrame(raf);$("game").classList.add("hidden");$("home").classList.remove("hidden");};
-</script></body></html>
+// Each entry is a deliberate layout: platforms, hazards, switches and gates are fixed.
+const layouts=[
+{p:[[130,350,110],[300,290,100],[470,340,100],[625,275,90]],h:[[265,420,70,20,"w"],[510,420,70,20,"l"]],s:[[205,420,1]],d:[[385,285,22,155]]},
+{p:[[110,360,100],[245,310,95],[390,260,100],[545,315,95],[680,360,70]],h:[[350,420,85,20,"w"]],s:[[285,420,1]],d:[[455,290,22,150]]},
+{p:[[90,350,100],[225,285,100],[365,350,100],[505,285,100],[650,350,80]],h:[[285,420,75,20,"l"],[535,420,75,20,"w"]],s:[[175,420,0],[610,420,1]],d:[[395,285,22,155],[565,260,22,180]]},
+{p:[[120,340,120],[300,270,100],[470,330,100],[630,260,90]],h:[[230,420,65,20,"w"],[430,420,65,20,"l"]],s:[[340,420,0]],d:[[520,280,22,160]]},
+{p:[[100,365,90],[220,315,90],[340,265,90],[460,315,90],[580,365,90],[700,315,65]],h:[[300,420,75,20,"l"]],s:[[155,420,1],[645,420,0]],d:[[380,250,22,190]]},
+{p:[[95,350,110],[255,290,105],[420,350,105],[585,285,110]],h:[[240,420,75,20,"w"],[475,420,75,20,"l"]],s:[[320,420,0]],d:[[510,280,22,160]]},
+{p:[[100,355,95],[230,300,95],[360,245,95],[490,300,95],[625,355,95]],h:[[330,420,75,20,"w"]],s:[[180,420,1]],d:[[430,280,22,160]]},
+{p:[[90,360,100],[225,300,100],[360,360,100],[495,300,100],[630,360,90]],h:[[220,420,65,20,"l"],[510,420,65,20,"w"]],s:[[320,420,0],[600,420,1]],d:[[390,260,22,180],[560,280,22,160]]},
+{p:[[110,345,110],[275,275,110],[440,345,110],[605,275,100]],h:[[280,420,80,20,"w"]],s:[[175,420,0]],d:[[475,280,22,160]]},
+{p:[[100,360,100],[240,300,100],[380,240,100],[520,300,100],[660,360,70]],h:[[250,420,70,20,"l"],[480,420,70,20,"w"]],s:[[175,420,1],[570,420,0]],d:[[350,245,22,195]]},
+{p:[[100,350,100],[255,290,100],[410,350,100],[565,290,100]],h:[[300,420,80,20,"w"]],s:[[190,420,0]],d:[[460,270,22,170]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[390,420,80,20,"l"]],s:[[160,420,1],[620,420,0]],d:[[365,255,22,185],[530,280,22,160]]},
+{p:[[110,350,110],[275,285,100],[435,350,100],[595,280,110]],h:[[265,420,70,20,"w"],[475,420,70,20,"l"]],s:[[330,420,0]],d:[[520,265,22,175]]},
+{p:[[90,360,100],[230,300,100],[370,240,100],[510,300,100],[650,360,80]],h:[[330,420,80,20,"w"]],s:[[185,420,1]],d:[[445,260,22,180]]},
+{p:[[110,350,95],[245,290,95],[380,350,95],[515,290,95],[650,350,80]],h:[[240,420,70,20,"l"],[500,420,70,20,"w"]],s:[[180,420,0],[610,420,1]],d:[[385,270,22,170]]},
+{p:[[100,365,100],[245,305,100],[390,245,100],[535,305,100],[680,365,60]],h:[[310,420,70,20,"l"]],s:[[185,420,1]],d:[[470,270,22,170]]},
+{p:[[90,350,110],[250,285,105],[410,350,105],[570,285,110]],h:[[255,420,75,20,"w"],[465,420,75,20,"l"]],s:[[335,420,0]],d:[[520,265,22,175]]},
+{p:[[105,360,90],[225,305,90],[345,250,90],[465,305,90],[585,360,90],[705,305,55]],h:[[360,420,75,20,"w"]],s:[[170,420,0],[640,420,1]],d:[[400,260,22,180],[550,280,22,160]]},
+{p:[[100,350,100],[245,285,100],[390,350,100],[535,285,100],[680,350,55]],h:[[250,420,70,20,"l"],[490,420,70,20,"w"]],s:[[180,420,1]],d:[[455,265,22,175]]},
+{p:[[90,360,100],[230,300,100],[370,240,100],[510,300,100],[650,360,80]],h:[[330,420,80,20,"l"]],s:[[180,420,0],[600,420,1]],d:[[390,250,22,190]]},
+{p:[[100,350,110],[265,285,100],[425,350,100],[585,275,110]],h:[[270,420,75,20,"w"],[480,420,75,20,"l"]],s:[[345,420,0]],d:[[530,260,22,180]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[390,420,75,20,"w"]],s:[[160,420,1],[625,420,0]],d:[[360,255,22,185],[535,280,22,160]]},
+{p:[[110,350,100],[255,290,100],[400,350,100],[545,290,100],[690,350,55]],h:[[255,420,75,20,"l"],[490,420,75,20,"w"]],s:[[180,420,0]],d:[[465,265,22,175]]},
+{p:[[95,360,100],[235,300,100],[375,240,100],[515,300,100],[655,360,75]],h:[[325,420,75,20,"l"]],s:[[180,420,1],[590,420,0]],d:[[390,250,22,190]]},
+{p:[[100,350,110],[265,285,100],[425,350,100],[585,275,110]],h:[[265,420,75,20,"w"],[475,420,75,20,"l"]],s:[[345,420,0]],d:[[535,260,22,180]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[390,420,80,20,"l"]],s:[[160,420,1],[625,420,0]],d:[[365,255,22,185],[545,280,22,160]]},
+{p:[[110,350,100],[255,290,100],[400,350,100],[545,290,100],[690,350,55]],h:[[255,420,75,20,"w"],[490,420,75,20,"l"]],s:[[180,420,0]],d:[[465,265,22,175]]},
+{p:[[95,360,100],[235,300,100],[375,240,100],[515,300,100],[655,360,75]],h:[[325,420,75,20,"w"]],s:[[180,420,1],[590,420,0]],d:[[390,250,22,190]]},
+{p:[[100,350,110],[265,285,100],[425,350,100],[585,275,110]],h:[[265,420,75,20,"l"],[475,420,75,20,"w"]],s:[[345,420,0],[620,420,1]],d:[[385,260,22,180],[550,260,22,180]]},
+{p:[[90,365,90],[210,315,90],[330,265,90],[450,315,90],[570,365,90],[690,315,65]],h:[[300,420,70,20,"w"],[500,420,70,20,"l"]],s:[[160,420,0],[620,420,1]],d:[[360,250,22,190],[540,250,22,190]]}
+];
+const trapLayouts=[
+[[345,420,52,20,"spike"]],[[390,420,50,20,"spike"],[610,420,42,20,"saw"]],
+[[285,420,48,20,"spike"],[545,420,48,20,"spike"]],[[345,420,54,20,"saw"]],
+[[300,420,48,20,"spike"],[520,420,48,20,"saw"]],[[365,420,54,20,"spike"]],
+[[310,420,48,20,"saw"],[560,420,48,20,"spike"]],[[245,420,48,20,"spike"],[470,420,48,20,"saw"]],
+[[350,420,48,20,"spike"]],[[320,420,50,20,"saw"],[570,420,48,20,"spike"]],
+[[360,420,50,20,"spike"]],[[270,420,48,20,"saw"],[490,420,48,20,"spike"]],
+[[360,420,50,20,"spike"]],[[300,420,48,20,"saw"],[550,420,48,20,"spike"]],
+[[330,420,50,20,"spike"],[545,420,48,20,"saw"]],[[355,420,50,20,"spike"]],
+[[300,420,48,20,"saw"],[520,420,48,20,"spike"]],[[365,420,50,20,"spike"]],
+[[290,420,48,20,"spike"],[525,420,48,20,"saw"]],[[350,420,50,20,"saw"]],
+[[310,420,48,20,"spike"],[555,420,48,20,"spike"]],[[370,420,50,20,"saw"]],
+[[290,420,48,20,"spike"],[520,420,48,20,"saw"]],[[360,420,50,20,"spike"]],
+[[305,420,48,20,"saw"],[540,420,48,20,"spike"]],[[360,420,50,20,"spike"]],
+[[270,420,48,20,"saw"],[500,420,48,20,"spike"]],[[365,420,50,20,"saw"]],
+[[300,420,48,20,"spike"],[540,420,48,20,"saw"]],[[355,420,50,20,"spike"],[590,420,48,20,"spike"]]
+];
+const stages=layouts.map((v,i)=>({...v,traps:trapLayouts[i],cage:i===0?[600,325,82,115]:null,world:Math.floor(i/10),name:worlds[Math.floor(i/10)].name+" — "+(i%10+1),exit:[740,365,34,75]}));
+function makePlayers(){players=[{x:level===0?622:45,y:395,vx:0,vy:0,w:25,h:34,ground:false},{x:45,y:395,vx:0,vy:0,w:25,h:34,ground:false}];activated=new Set();}
+function show(id){["home","online","lobby"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("game").classList.add("hidden");}
+function profile(){const n=localStorage.getItem("fw_player_name")||"لاعب";const best=Number(localStorage.getItem("ember_best")||0);$("profile").textContent="اللاعب: "+n+" · أفضل مرحلة: "+best+"/30";}
+function toast(title,txt,btn,fn){$("toastTitle").textContent=title;$("toastText").textContent=txt;$("toastBtn").textContent=btn;$("toast").classList.remove("hidden");$("toastBtn").onclick=()=>{$("toast").classList.add("hidden");fn?.()};}
+async function authUser(){if(auth.currentUser)return auth.currentUser;return (await signInAnonymously(auth)).user;}
+async function playerName(){let n=localStorage.getItem("fw_player_name")||prompt("اكتب اسم اللاعب");if(n===null)return false;n=n.trim().slice(0,18);if(!n){alert("اكتب اسمًا صحيحًا");return false;}try{const u=await authUser(),key=encodeURIComponent(n.normalize("NFC").toLowerCase()).replace(/\\./g,"%2E");const r=await runTransaction(ref(db,"playerNames/"+key),v=>v===null?{uid:u.uid,name:n}:v.uid===u.uid?v:undefined);if(r.snapshot.val()?.uid!==u.uid){alert("الاسم مستخدم، اختر اسمًا آخر من إعدادات المتصفح أو امسح الاسم المحفوظ.");return false;}localStorage.setItem("fw_player_name",n);profile();return true;}catch(e){alert("تعذر تسجيل الاسم. تأكد من تفعيل الدخول المجهول وقواعد Firebase.");return false;}}
+function showOnline(){$("online").classList.remove("hidden");$("home").classList.add("hidden");}
+function showLevels(){const v=Number(prompt("اكتب رقم المرحلة من 1 إلى 30"));if(Number.isInteger(v)&&v>=1&&v<=30){mode="offline";active=0;level=v-1;makePlayers();startGame();}}
+function showScores(){alert("أفضل مرحلة: "+(Number(localStorage.getItem("ember_best")||0))+"/30\nالتقدم محفوظ على هذا الجهاز.");}
+async function startOffline(){if(!await playerName())return;mode="offline";active=0;level=Math.max(0,Math.min(29,Number(localStorage.getItem("ember_level")||0)));makePlayers();startGame();}
+function startGame(){show("game");$("game").classList.remove("hidden");$("switchBtn").classList.toggle("hidden",mode==="online");if(mode==="online")$("switchBtn").classList.add("hidden");running=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function backHome(){running=false;cancelAnimationFrame(raf);if(unsub){unsub();unsub=null;}if(mode==="online"&&room){const path=slot===1?"rooms/"+room:"rooms/"+room+"/players/two";remove(ref(db,path)).catch(()=>{});}room="";remote=null;roomData=null;keys={left:false,right:false,jump:false};$("toast").classList.add("hidden");show("home");profile();}
+function switchPlayer(){if(mode==="offline")active=1-active;}
+function rect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function current(){if(mode==="offline")return players;const mine=players[slot-1],other=remote?{x:remote.x,y:remote.y,w:25,h:34}:null;return slot===1?[mine,other]:[other,mine];}
+function move(p,dir,jump,stage,index){p.vx=dir*3.25;if(jump&&p.ground){p.vy=-10.2;p.ground=false;}p.vy=Math.min(11,p.vy+.48);const solids=[[0,440,800,40],[0,0,20,480],[780,0,20,480],...stage.p.map(r=>[...r,17])];const gateOpen=activated.size===stage.s.length; if(!gateOpen)solids.push(...stage.d);const cageClosed=index===0&&stage.cage&&!activated.has(0);if(cageClosed){const [cx,cy,cw,ch]=stage.cage;solids.push([cx,cy,8,ch],[cx+cw-8,cy,8,ch],[cx,cy,cw,8]);}let dx=p.vx,steps=Math.max(1,Math.ceil(Math.abs(dx)/3));for(let k=0;k<steps;k++){p.x+=dx/steps;for(const r of solids){if(p.x<r[0]+r[2]&&p.x+p.w>r[0]&&p.y<r[1]+r[3]&&p.y+p.h>r[1]){p.x-=dx/steps;break;}}}let dy=p.vy,ys=Math.max(1,Math.ceil(Math.abs(dy)/3));p.ground=false;for(let k=0;k<ys;k++){p.y+=dy/ys;for(const r of solids){if(p.x<r[0]+r[2]&&p.x+p.w>r[0]&&p.y<r[1]+r[3]&&p.y+p.h>r[1]){p.y-=dy/ys;if(dy>0)p.ground=true;p.vy=0;break;}}}p.x=Math.max(20,Math.min(755,p.x));if(p.y>480){p.x=index===0?45:85;p.y=395;p.vy=0;}}
+function draw(){const s=stages[level],w=worlds[s.world],bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,w.sky[0]);bg.addColorStop(1,w.sky[1]);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(let i=0;i<34;i++){ctx.globalAlpha=.22+(i%3)*.1;ctx.fillStyle=w.glow;ctx.beginPath();ctx.arc((i*149+level*37)%800,(i*67)%280,1+i%3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+for(let layer=0;layer<3;layer++){ctx.globalAlpha=.14+layer*.08;ctx.fillStyle=w.rock;ctx.beginPath();ctx.moveTo(0,340+layer*25);for(let x=0;x<=800;x+=40)ctx.lineTo(x,260+layer*36+Math.sin((x+level*19+layer*31)/75)*22);ctx.lineTo(800,480);ctx.lineTo(0,480);ctx.fill();}ctx.globalAlpha=1;
+function block(r,c){const [x,y,ww,hh]=r,d=9;ctx.save();ctx.shadowColor="#0009";ctx.shadowBlur=12;ctx.shadowOffsetY=7;ctx.fillStyle="#0004";ctx.fillRect(x+5,y+5,ww,hh);ctx.restore();const front=ctx.createLinearGradient(x,y,x,y+hh);front.addColorStop(0,c);front.addColorStop(1,"#101a2b");ctx.fillStyle=front;ctx.fillRect(x,y,ww,hh);ctx.fillStyle="#ffffff28";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+d,y-d);ctx.lineTo(x+ww+d,y-d);ctx.lineTo(x+ww,y);ctx.closePath();ctx.fill();ctx.fillStyle="#0008";ctx.beginPath();ctx.moveTo(x+ww,y);ctx.lineTo(x+ww+d,y-d);ctx.lineTo(x+ww+d,y+hh-d);ctx.lineTo(x+ww,y+hh);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffff22";ctx.fillRect(x+2,y+2,ww-4,3);}
+block([0,440,800,40],w.rock);s.p.forEach(r=>block([...r,17],w.platform));
+s.h.forEach(h=>{const [x,y,ww,hh,t]=h;const c=t==="w"?w.water:w.lava;const g=ctx.createLinearGradient(0,y,0,y+hh);g.addColorStop(0,"#fff4c9");g.addColorStop(.3,c);g.addColorStop(1,"#111b36");ctx.fillStyle=g;ctx.shadowColor=c;ctx.shadowBlur=20;ctx.fillRect(x,y,ww,hh);ctx.shadowBlur=0;});
+s.traps.forEach(t=>{const [x,y,ww,hh,type]=t;if(type==="spike"){const n=Math.max(2,Math.floor(ww/13));for(let j=0;j<n;j++){const sx=x+j*ww/n;const g=ctx.createLinearGradient(sx,y,sx+8,y+hh);g.addColorStop(0,"#fff0c9");g.addColorStop(.45,"#b8c5d4");g.addColorStop(1,"#364354");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx,y+hh);ctx.lineTo(sx+ww/n/2,y);ctx.lineTo(sx+ww/n,y+hh);ctx.closePath();ctx.fill();}}else{ctx.save();ctx.translate(x+ww/2,y+hh/2);ctx.rotate(Date.now()/330);ctx.shadowColor="#d7e5ff";ctx.shadowBlur=12;for(let j=0;j<8;j++){ctx.rotate(Math.PI/4);ctx.fillStyle=j%2?"#8b9db2":"#dce8f4";ctx.fillRect(-3,-hh/2,6,hh/2);}ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fillStyle="#25354a";ctx.fill();ctx.restore();}ctx.fillStyle="#171e2b";ctx.fillRect(x,y+hh-3,ww,4);});
+if(s.cage&&!activated.has(0)){const [x,y,ww,hh]=s.cage;ctx.save();ctx.shadowColor="#ffb45c";ctx.shadowBlur=18;const metal=ctx.createLinearGradient(x,y,x+ww,y);metal.addColorStop(0,"#53677f");metal.addColorStop(.5,"#e0e9f2");metal.addColorStop(1,"#52657c");ctx.fillStyle="#172235bb";ctx.fillRect(x,y,ww,hh);ctx.fillStyle=metal;ctx.fillRect(x,y,7,hh);ctx.fillRect(x+ww-7,y,7,hh);ctx.fillRect(x,y,ww,7);for(let bx=x+17;bx<x+ww-7;bx+=17)ctx.fillRect(bx,y,4,hh);ctx.fillStyle="#ffcc72";ctx.beginPath();ctx.arc(x+ww/2,y+25,8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#553a20";ctx.fillRect(x+ww/2-2,y+24,4,12);ctx.restore();}
+s.s.forEach((v,i)=>{const [x,y,need]=v;const on=activated.has(i);ctx.fillStyle=on?"#59e5a1":need===0?"#ff8b4e":"#5bd9f5";ctx.fillRect(x,y,40,13);ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.fillText(need===0?"🔥":"💧",x+13,y-6);});
+const gateOpen=activated.size===s.s.length;s.d.forEach(d=>{if(!gateOpen)block(d,"#a34f68");});
+const exit=s.exit;ctx.save();ctx.shadowColor=w.glow;ctx.shadowBlur=20;ctx.strokeStyle=w.glow;ctx.lineWidth=5;ctx.strokeRect(exit[0],exit[1],exit[2],exit[3]);ctx.fillStyle="#ffffff18";ctx.fillRect(exit[0]+5,exit[1]+5,exit[2]-10,exit[3]-10);ctx.restore();ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.fillText("EXIT",exit[0]-2,exit[1]-9);
+const all=current();s.s.forEach((v,i)=>{const [x,y,need]=v;const q=all[need];if(q&&rect(q,{x,y:y-12,w:40,h:28}))activated.add(i);});
+all.forEach((q,i)=>{if(!q)return;const fire=i===0,main=fire?"#ff713e":"#4acdf2",dark=fire?"#a82f2d":"#145b9d";ctx.save();ctx.translate(q.x+12,q.y+17);
+ctx.fillStyle="#050b16aa";ctx.beginPath();ctx.ellipse(1,17,15,4,0,0,Math.PI*2);ctx.fill();
+ctx.shadowColor=main;ctx.shadowBlur=22;
+const body=ctx.createLinearGradient(-12,-7,12,16);body.addColorStop(0,fire?"#ffd18a":"#d6fbff");body.addColorStop(.28,main);body.addColorStop(1,dark);
+ctx.fillStyle=body;ctx.beginPath();ctx.roundRect(-12,-7,24,24,8);ctx.fill();
+ctx.shadowBlur=0;ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.roundRect(-8,-5,5,17,3);ctx.fill();
+ctx.fillStyle=fire?"#ffe6c8":"#e7fcff";ctx.beginPath();ctx.ellipse(0,-14,9,10,0,0,Math.PI*2);ctx.fill();
+const head=ctx.createLinearGradient(-8,-23,8,-5);head.addColorStop(0,"#fff1d8");head.addColorStop(1,"#d69d75");ctx.fillStyle=head;ctx.beginPath();ctx.ellipse(0,-14,8,9,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#142033";ctx.beginPath();ctx.arc(-3,-15,1.3,0,Math.PI*2);ctx.arc(3,-15,1.3,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle="#8b4d43";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-11,2,0.15,Math.PI-.15);ctx.stroke();
+if(fire){ctx.fillStyle="#ffb24c";ctx.beginPath();ctx.moveTo(-8,-20);ctx.quadraticCurveTo(-15,-35,-3,-30);ctx.quadraticCurveTo(3,-41,10,-20);ctx.quadraticCurveTo(1,-24,-8,-20);ctx.fill();ctx.fillStyle="#fff0a8";ctx.beginPath();ctx.moveTo(-2,-22);ctx.quadraticCurveTo(-4,-31,3,-28);ctx.lineTo(3,-22);ctx.fill();}
+else{ctx.fillStyle="#b9f5ff";ctx.beginPath();ctx.moveTo(-8,-21);ctx.quadraticCurveTo(-15,-31,-7,-34);ctx.quadraticCurveTo(0,-40,8,-31);ctx.quadraticCurveTo(14,-25,7,-20);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffffaa";ctx.fillRect(-6,-27,12,2);}
+ctx.fillStyle=dark;ctx.fillRect(-10,12,7,5);ctx.fillRect(3,12,7,5);ctx.restore();});
+$("levelName").textContent="العالم "+(s.world+1)+" · "+s.name+" · "+(level+1)+"/30"+(mode==="online"?" · أونلاين":" · فردي");return all;}
+function finish(){if(level===29){localStorage.setItem("ember_best","30");toast("أسطورة! 🏆","أنهيت العوالم الثلاثة وجميع المراحل الثلاثين.","العودة",backHome);return;}level++;if(mode==="offline"){localStorage.setItem("ember_level",String(level));localStorage.setItem("ember_best",String(Math.max(level+1,Number(localStorage.getItem("ember_best")||0))));}if(mode==="online"&&slot===1)update(ref(db,"rooms/"+room),{level}).catch(()=>{});activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}
+function loop(){if(!running)return;const s=stages[level],mine=mode==="offline"?players[active]:players[slot-1];const dir=(keys.right?1:0)-(keys.left?1:0);move(mine,dir,keys.jump,s,mode==="offline"?active:slot-1);if(mode==="online"&&Date.now()-lastSend>90){update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{x:mine.x,y:mine.y}).catch(()=>{});lastSend=Date.now();}const all=draw();
+for(let i=0;i<2;i++){const p=all[i];if(!p)continue;let reset=false;for(const h of s.h){const [x,y,w,hh,t]=h;if(rect(p,{x,y,w,h:hh})&&((t==="w"&&i===0)||(t==="l"&&i===1)))reset=true;}for(const t of s.traps){const [x,y,w,hh]=t;if(rect(p,{x,y,w,h:hh}))reset=true;}if(reset){const target=mode==="offline"?players[i]:(i===slot-1?mine:null);if(target){target.x=i===0&&level===0&&!activated.has(0)?622:45;target.y=395;target.vx=target.vy=0;}}}
+if(activated.size===s.s.length&&all[0]&&all[1]&&rect(all[0],{x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]})&&rect(all[1],{x:s.exit[0],y:s.exit[1],w:s.exit[2],h:s.exit[3]})){if(mode==="offline"||slot===1)finish();}
+raf=requestAnimationFrame(loop);}
+async function createRoom(){if(!await playerName())return;$("onlineStatus").textContent="جاري إنشاء الغرفة…";room=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");slot=1;mode="online";level=0;try{await authUser();await set(ref(db,"rooms/"+room),{level:0,players:{one:{x:45,y:395,ready:false},two:null},created:Date.now()});$("roomCode").value=room;$("lobbyCode").textContent="رمز الغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر إنشاء الغرفة. تحقق من Firebase Authentication وRules.";}}
+async function joinRoom(){if(!await playerName())return;room=$("roomCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(room)){$("onlineStatus").textContent="اكتب رمزًا من 6 أحرف.";return;}try{await authUser();const exists=await get(ref(db,"rooms/"+room));if(!exists.exists()||exists.val().players?.two){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}const r=await runTransaction(ref(db,"rooms/"+room+"/players/two"),v=>v===null?{x:85,y:395,ready:false}:undefined);if(!r.committed){$("onlineStatus").textContent="الغرفة غير موجودة أو ممتلئة.";return;}slot=2;mode="online";$("lobbyCode").textContent="انضممت للغرفة: "+room;enterLobby();}catch(e){$("onlineStatus").textContent="تعذر الدخول. تحقق من اتصال Firebase.";}}
+function enterLobby(){ready=false;started=false;show("lobby");$("readyBtn").textContent="أنا جاهز";if(unsub)unsub();unsub=onValue(ref(db,"rooms/"+room),snap=>{if(!snap.exists())return;roomData=snap.val();const a=roomData.players?.one,b=roomData.players?.two;$("oneState").textContent=a?(a.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب";$("twoState").textContent=b?(b.ready?"جاهز ✓":"متصل — لم يجهز"):"بانتظار اللاعب الآخر";if(a&&b&&a.ready&&b.ready&&!started){started=true;level=roomData.level||0;makePlayers();startGame();if(unsub){unsub();unsub=null;}unsub=onValue(ref(db,"rooms/"+room),s=>{if(!s.exists())return;roomData=s.val();remote=slot===1?roomData.players?.two:roomData.players?.one;if(Number(roomData.level)!==level){level=Number(roomData.level)||0;activated=new Set();players.forEach((p,i)=>{p.x=i===0?45:85;p.y=395;p.vx=p.vy=0;});}});}});}
+async function toggleReady(){try{ready=!ready;$("readyBtn").textContent=ready?"إلغاء الجاهزية":"أنا جاهز";await update(ref(db,"rooms/"+room+"/players/"+(slot===1?"one":"two")),{ready});}catch(e){$("lobbyCode").textContent="تعذر تحديث الجاهزية. تحقق من قواعد Firebase.";}}
+document.querySelectorAll(".ctrl").forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys[k]=true;};const up=e=>{e.preventDefault();keys[k]=false;};b.addEventListener("pointerdown",down);["pointerup","pointercancel","lostpointercapture"].forEach(t=>b.addEventListener(t,up));});
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;if(e.key==="ArrowRight"||e.key==="d")keys.right=true;if(e.key==="ArrowUp"||e.key===" ")keys.jump=true;if(e.key==="Tab"&&mode==="offline"){e.preventDefault();switchPlayer();}});
+addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;if(e.key==="ArrowRight"||e.key==="d")keys.right=false;if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;});
+addEventListener("pagehide",()=>{running=false;if(mode==="online"&&room&&slot===2)remove(ref(db,"rooms/"+room+"/players/two")).catch(()=>{});});
+window.startOffline=startOffline;window.showOnline=showOnline;window.backHome=backHome;window.createRoom=createRoom;window.joinRoom=joinRoom;window.toggleReady=toggleReady;window.switchPlayer=switchPlayer;window.showLevels=showLevels;window.showScores=showScores;profile();
+</script>
+</body></html>
