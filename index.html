@@ -10,23 +10,21 @@
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:7px;z-index:2;pointer-events:none}
 .pill{background:#07101dcc;border:1px solid #ffffff30;border-radius:13px;padding:8px 11px;font-weight:850;font-size:13px;box-shadow:0 5px 18px #0005;backdrop-filter:blur(8px)}
-#controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;direction:ltr;justify-content:center;gap:15px;z-index:3}
-.ctrl{width:75px;height:65px;border-radius:19px;border:1px solid #ffffff66;background:#12243bdc;color:white;font-size:25px;font-weight:900;box-shadow:0 6px 0 #050b13;touch-action:manipulation}
-.ctrl:active{transform:translateY(4px);box-shadow:0 2px 0 #050b13;background:#245b83}
+
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(#06101ab8,#06101ae8);z-index:5}
 .panel{width:min(420px,100%);text-align:center;background:#101e31ed;border:1px solid #ffffff30;border-radius:26px;padding:28px 22px;box-shadow:0 20px 70px #0009}
 h1{font-size:34px;margin:0 0 8px;color:#ffd45c}p{color:#c6d3e2;line-height:1.8;margin:8px 0 20px}
 #start{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(90deg,#ff9d35,#ffcf52);font-size:19px;font-weight:900;color:#172033}
 .small{font-size:12px;color:#9eb0c4;margin-top:14px}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#07111d;color:#fff;z-index:10;font-weight:800}
-@media(min-width:700px){.ctrl{width:90px;height:72px}}
+
 </style>
 </head>
 <body>
 <div id="loading">جاري تجهيز الجودة فائقة التفاصيل…</div>
 <canvas id="scene"></canvas>
 <div class="hud"><div class="pill">🏁 <span id="score">0</span></div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">🏆 <span id="best">0</span></div></div>
-<div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
+
 <div id="overlay"><div class="panel"><h1 id="title">طريق السرعة — جودة فائقة</h1><p id="desc">رسوم ثلاثية الأبعاد محسّنة، انعكاسات ولمعان وظلال وتفاصيل أكثر للسيارات والطريق. تفادَ السيارات واجمع العملات!</p><button id="start">ابدأ اللعب</button><div class="small">استخدم الأزرار أو اسحب يمينًا ويسارًا</div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -89,8 +87,8 @@ function loop(ts){if(!running)return;const dt=Math.min((ts-last)/1000,.04);last=
  if(o.mesh.position.z>17){scene.remove(o.mesh);objects.splice(i,1)}}
  scoreEl.textContent=Math.floor(score);renderer.render(scene,camera);requestAnimationFrame(loop)}
 $('left').onclick=()=>move(lane-1);$('right').onclick=()=>move(lane+1);$('start').onclick=reset;
-canvas.addEventListener('touchstart',e=>{swipeX=e.changedTouches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(swipeX===null)return;const dx=e.changedTouches[0].clientX-swipeX;if(Math.abs(dx)>25)move(lane+(dx<0?-1:1));swipeX=null},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(lane-1);if(e.key==='ArrowRight'||e.key==='d')move(lane+1);if(e.key==='Enter'&&!running)reset()});
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!running)reset()});
 window.addEventListener('resize',resize);
 try{init();renderer.render(scene,camera)}catch(e){$('loading').textContent='تعذر تشغيل العرض ثلاثي الأبعاد. تأكد من اتصال الإنترنت وتحديث المتصفح.';console.error(e)}
 </script>
