@@ -26,7 +26,7 @@ h1{font-size:34px;margin:0 0 8px;color:#ffd45c}p{color:#c6d3e2;line-height:1.8;m
 <div id="loading">جاري تجهيز الجودة فائقة التفاصيل…</div>
 <canvas id="scene"></canvas>
 <div class="hud"><div class="pill">🏁 <span id="score">0</span></div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">🏆 <span id="best">0</span></div></div>
-<div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="middle">●</button><button class="ctrl" id="right">▶</button></div>
+<div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
 <div id="overlay"><div class="panel"><h1 id="title">طريق السرعة — جودة فائقة</h1><p id="desc">رسوم ثلاثية الأبعاد محسّنة، انعكاسات ولمعان وظلال وتفاصيل أكثر للسيارات والطريق. تفادَ السيارات واجمع العملات!</p><button id="start">ابدأ اللعب</button><div class="small">استخدم الأزرار أو اسحب يمينًا ويسارًا</div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -88,9 +88,9 @@ function loop(ts){if(!running)return;const dt=Math.min((ts-last)/1000,.04);last=
  if(o.lane===lane&&Math.abs(o.mesh.position.z-7)<2.05){if(o.type==='car'){endGame();return}else{coins++;coinsEl.textContent=coins;o.mesh.position.z=30;scene.remove(o.mesh);objects.splice(i,1);continue}}
  if(o.mesh.position.z>17){scene.remove(o.mesh);objects.splice(i,1)}}
  scoreEl.textContent=Math.floor(score);renderer.render(scene,camera);requestAnimationFrame(loop)}
-$('left').onclick=()=>move(lane-1);$('right').onclick=()=>move(lane+1);$('middle').onclick=()=>move(1);$('start').onclick=reset;
+$('left').onclick=()=>move(lane-1);$('right').onclick=()=>move(lane+1);$('start').onclick=reset;
 canvas.addEventListener('touchstart',e=>{swipeX=e.changedTouches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(swipeX===null)return;const dx=e.changedTouches[0].clientX-swipeX;if(Math.abs(dx)>25)move(lane+(dx<0?-1:1));swipeX=null},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(lane-1);if(e.key==='ArrowRight'||e.key==='d')move(lane+1);if(e.key==='ArrowUp'||e.key===' ')move(1);if(e.key==='Enter'&&!running)reset()});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(lane-1);if(e.key==='ArrowRight'||e.key==='d')move(lane+1);if(e.key==='Enter'&&!running)reset()});
 window.addEventListener('resize',resize);
 try{init();renderer.render(scene,camera)}catch(e){$('loading').textContent='تعذر تشغيل العرض ثلاثي الأبعاد. تأكد من اتصال الإنترنت وتحديث المتصفح.';console.error(e)}
 </script>
