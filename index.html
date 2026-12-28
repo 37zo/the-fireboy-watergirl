@@ -74,7 +74,7 @@ function init(){
 function sixty(){return 60}
 function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function move(n){lane=Math.max(0,Math.min(2,n));targetX=laneX(lane)}
-function spawnObj(){const l=Math.floor(Math.random()*3),coin=Math.random()<.42;let mesh;if(coin){mesh=new THREE.Mesh(new THREE.TorusGeometry(.48,.14,10,20),mat(0xffd23f,.25,.65));mesh.rotation.x=Math.PI/2;mesh.position.set(laneX(l),1.25,-105)}else{mesh=buildCar([0x2689d7,0xe39a28,0x805ac7,0x299c73][Math.floor(Math.random()*4)]);mesh.position.set(laneX(l),0,-105)}scene.add(mesh);objects.push({mesh,lane:l,type:coin?'coin':'car'})}
+function spawnObj(){const l=Math.floor(Math.random()*3),coin=Math.random()<.42;let mesh;if(coin){mesh=new THREE.Mesh(new THREE.TorusGeometry(.48,.14,10,20),mat(0xffd23f,.25,.65));mesh.rotation.x=Math.PI/2;mesh.position.set(laneX(l),1.25,-105)}else{mesh=buildCar([0x2689d7,0xe39a28,0x805ac7,0x299c73][Math.floor(Math.random()*4)]);mesh.rotation.y=Math.PI;mesh.position.set(laneX(l),0,-105)}scene.add(mesh);objects.push({mesh,lane:l,type:coin?'coin':'car'})}
 function clearObjects(){for(const o of objects)scene.remove(o.mesh);objects=[]}
 function endGame(){running=false;best=Math.max(best,Math.floor(score));localStorage.setItem('speedRoad3DBest',best);bestEl.textContent=best;$('title').textContent='انتهت اللعبة!';$('desc').textContent='نتيجتك '+Math.floor(score)+' نقطة، وجمعت '+coins+' عملة. حاول مرة ثانية وحطم رقمك!';$('start').textContent='العب مرة ثانية';overlay.style.display='flex'}
 function reset(){clearObjects();lane=1;targetX=0;player.position.x=0;score=0;coins=0;speed=27;spawn=0;scoreEl.textContent='0';coinsEl.textContent='0';overlay.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
@@ -82,7 +82,7 @@ function loop(ts){if(!running)return;const dt=Math.min((ts-last)/1000,.04);last=
  player.position.x+=(targetX-player.position.x)*Math.min(1,dt*10);player.rotation.z=(targetX-player.position.x)*-.035;
  for(const d of roadLines){d.position.z+=speed*dt;if(d.position.z>12)d.position.z-=216}
  for(const t of decor){t.position.z+=speed*dt;if(t.position.z>18)t.position.z-=218}
- for(let i=objects.length-1;i>=0;i--){const o=objects[i];o.mesh.position.z+=speed*dt;if(o.type==='coin')o.mesh.rotation.z+=dt*2.7;
+ for(let i=objects.length-1;i>=0;i--){const o=objects[i];o.mesh.position.z+=speed*(o.type==='car'?.58:1)*dt;if(o.type==='coin')o.mesh.rotation.z+=dt*2.7;
  if(o.lane===lane&&Math.abs(o.mesh.position.z-7)<2.05){if(o.type==='car'){endGame();return}else{coins++;coinsEl.textContent=coins;o.mesh.position.z=30;scene.remove(o.mesh);objects.splice(i,1);continue}}
  if(o.mesh.position.z>17){scene.remove(o.mesh);objects.splice(i,1)}}
  scoreEl.textContent=Math.floor(score);renderer.render(scene,camera);requestAnimationFrame(loop)}
