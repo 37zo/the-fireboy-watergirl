@@ -3,76 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080d18">
-<title>طريق السرعة</title>
+<meta name="theme-color" content="#07111d">
+<title>طريق السرعة 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#fff;font-family:system-ui,-apple-system,Arial;touch-action:none}
-#game{display:block;width:100vw;height:100dvh;background:#101b28}
-.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
-.pill{background:#07101dcc;border:1px solid #ffffff24;border-radius:14px;padding:8px 13px;font-weight:800;font-size:14px;box-shadow:0 5px 18px #0005}
-#controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:3}
-.ctrl{width:76px;height:66px;border-radius:20px;border:1px solid #ffffff55;background:#14243bdc;color:white;font-size:27px;font-weight:900;box-shadow:0 6px 0 #07101d;touch-action:manipulation}
-.ctrl:active{transform:translateY(4px);box-shadow:0 2px 0 #07101d;background:#245b83}
-#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(#06101ac9,#06101ae8);z-index:5}
-.panel{width:min(420px,100%);text-align:center;background:#101e31;border:1px solid #ffffff25;border-radius:26px;padding:28px 22px;box-shadow:0 20px 70px #0009}
-h1{font-size:35px;margin:0 0 8px;color:#ffd45c}p{color:#c6d3e2;line-height:1.8;margin:8px 0 20px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#fff;font-family:system-ui,-apple-system,Arial;touch-action:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:7px;z-index:2;pointer-events:none}
+.pill{background:#07101dcc;border:1px solid #ffffff30;border-radius:13px;padding:8px 11px;font-weight:850;font-size:13px;box-shadow:0 5px 18px #0005;backdrop-filter:blur(8px)}
+#controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:15px;z-index:3}
+.ctrl{width:75px;height:65px;border-radius:19px;border:1px solid #ffffff66;background:#12243bdc;color:white;font-size:25px;font-weight:900;box-shadow:0 6px 0 #050b13;touch-action:manipulation}
+.ctrl:active{transform:translateY(4px);box-shadow:0 2px 0 #050b13;background:#245b83}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(#06101ab8,#06101ae8);z-index:5}
+.panel{width:min(420px,100%);text-align:center;background:#101e31ed;border:1px solid #ffffff30;border-radius:26px;padding:28px 22px;box-shadow:0 20px 70px #0009}
+h1{font-size:34px;margin:0 0 8px;color:#ffd45c}p{color:#c6d3e2;line-height:1.8;margin:8px 0 20px}
 #start{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(90deg,#ff9d35,#ffcf52);font-size:19px;font-weight:900;color:#172033}
-.small{font-size:12px;color:#93a8bf;margin-top:14px}
+.small{font-size:12px;color:#9eb0c4;margin-top:14px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#07111d;color:#fff;z-index:10;font-weight:800}
 @media(min-width:700px){.ctrl{width:90px;height:72px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div class="hud"><div class="pill">🏁 <span id="score">0</span></div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">🏆 الأفضل: <span id="best">0</span></div></div>
-<div id="controls"><button class="ctrl" id="right" aria-label="يمين">◀</button><button class="ctrl" id="middle" aria-label="وسط">●</button><button class="ctrl" id="left" aria-label="يسار">▶</button></div>
-<div id="overlay"><div class="panel"><h1 id="title">طريق السرعة</h1><p id="desc">قد سيارتك على الطريق بثلاثة مسارات. انتقل يمينًا ويسارًا وارجع للوسط، وتفادَ السيارات واجمع العملات!</p><button id="start">ابدأ اللعب</button><div class="small">اسحب على الشاشة أو استخدم أزرار الاتجاهات</div></div></div>
-<script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),bestEl=document.getElementById('best'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start'),titleEl=document.getElementById('title'),descEl=document.getElementById('desc');
-let W=0,H=0,dpr=1,lane=1,objects=[],score=0,coins=0,best=Number(localStorage.getItem('speedRoadBest')||0),running=false,last=0,spawn=0,speed=330,roadOffset=0,playerX=0,targetX=0,swipeX=null;
+<div id="loading">جاري تجهيز الطريق ثلاثي الأبعاد…</div>
+<canvas id="scene"></canvas>
+<div class="hud"><div class="pill">🏁 <span id="score">0</span></div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">🏆 <span id="best">0</span></div></div>
+<div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="middle">●</button><button class="ctrl" id="right">▶</button></div>
+<div id="overlay"><div class="panel"><h1 id="title">طريق السرعة 3D</h1><p id="desc">قد سيارتك على طريق ثلاثي الأبعاد بثلاثة مسارات. تفادَ السيارات واجمع العملات وحاول تحطم رقمك القياسي!</p><button id="start">ابدأ اللعب</button><div class="small">استخدم الأزرار أو اسحب يمينًا ويسارًا</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const canvas=$('scene'),scoreEl=$('score'),coinsEl=$('coins'),bestEl=$('best'),overlay=$('overlay');
+let renderer,scene,camera,player,roadLines=[],objects=[],decor=[],running=false,lane=1,targetX=0,score=0,coins=0,best=Number(localStorage.getItem('speedRoad3DBest')||0),speed=27,last=0,spawn=0,swipeX=null,roadMat;
 bestEl.textContent=best;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);playerX=laneX(lane);targetX=playerX}
-function laneX(n){return W/2+(n-1)*Math.min(W*.22,105)}
+const laneX=n=>(n-1)*3.25;
+function mat(color,roughness=.7,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
+function buildCar(color){
+ const g=new THREE.Group(),body=mat(color,.32,.28),glass=mat(0x9bc7df,.2,.4),dark=mat(0x101722),rubber=mat(0x080a0d),lamp=mat(0xffedb0,.25),tail=mat(0xff241c,.3);
+ box(g,1.65,.48,3.15,0,.62,0,body);
+ box(g,1.35,.55,1.55,0,1.05,-.28,body);
+ box(g,1.18,.43,1.3,0,1.12,-.28,glass);
+ box(g,1.52,.16,.68,0,.87,1.15,body);
+ for(const x of [-.88,.88])for(const z of [-.98,.98]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.39,z);g.add(w)}
+ for(const x of [-.52,.52]){box(g,.28,.13,.06,x,.7,1.59,lamp);box(g,.28,.13,.06,x,.7,-1.59,tail)}
+ return g;
+}
+function addTree(x,z,scale=1){const g=new THREE.Group();const trunk=mat(0x65432b),leaves=mat(0x1d563c);const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.7,7),trunk);t.position.y=.85;g.add(t);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.17,1.8,7),leaves);c.position.y=1.65+i*.65;g.add(c)}g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);decor.push(g)}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9ed);scene.fog=new THREE.Fog(0x91c9ed,55,180);
+ camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,250);camera.position.set(0,7.8,13.8);camera.lookAt(0,1,-13);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene.add(new THREE.HemisphereLight(0xdff3ff,0x59614a,2));
+ const sun=new THREE.DirectionalLight(0xfff0d4,2.1);sun.position.set(-12,25,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,240),mat(0x53784b));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-85);ground.receiveShadow=true;scene.add(ground);
+ const asphalt=mat(0x343b45),edge=mat(0xd9d3bb),dash=mat(0xf4f0dc),yellow=mat(0xe5bd4b);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(11,220),asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,0,-85);road.receiveShadow=true;scene.add(road);
+ for(const x of [-5.45,5.45]){const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,220),yellow);line.position.set(x,.025,-85);scene.add(line)}
+ for(const x of [-1.625,1.625])for(let i=0;i<18;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.075,.03,4.2),dash);d.position.set(x,.03,-i*12);scene.add(d);roadLines.push(d)}
+ const shoulder=mat(0x9a9a82);for(const x of [-6.4,6.4]){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,220),shoulder);s.position.set(x,-.02,-85);scene.add(s)}
+ for(let i=0;i<42;i++){const z=10-i*5.2;addTree(-9-(i%3)*1.5,z,.8+(i%4)*.12);addTree(9+(i%2)*1.8,z-2,.85+(i%3)*.13)}
+ player=buildCar(0xe33b31);player.position.set(0,0,7);player.castShadow=true;scene.add(player);
+ $('loading').style.display='none';resize();
+}
+function sixty(){return 60}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function move(n){lane=Math.max(0,Math.min(2,n));targetX=laneX(lane)}
-function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function car(x,y,w,h,color,player=false){
-ctx.fillStyle='#0006';rounded(x-w*.48,y-h*.42+7,w*.96,h*.9,9);
-ctx.fillStyle=color;rounded(x-w/2,y-h/2,w,h,player?12:9);
-ctx.fillStyle=player?'#b9edff':'#d7e8f4';rounded(x-w*.34,y-h*.29,w*.68,h*.25,5);
-ctx.fillStyle='#152438';rounded(x-w*.34,y-h*.02,w*.68,h*.22,4);
-ctx.fillStyle='#fff4bf';rounded(x-w*.42,y-h*.43,w*.2,h*.09,3);rounded(x+w*.22,y-h*.43,w*.2,h*.09,3);
-ctx.fillStyle='#ff493f';rounded(x-w*.42,y+h*.34,w*.2,h*.08,3);rounded(x+w*.22,y+h*.34,w*.2,h*.08,3);
-if(player){ctx.fillStyle='#ffe06a';ctx.fillRect(x-w*.08,y-h*.44,w*.16,4)}
-}
-function draw(){
-ctx.clearRect(0,0,W,H);
-let horizon=H*.17, roadW=Math.min(W*.88,520), left=W/2-roadW/2;
-let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#142d42');sky.addColorStop(.55,'#24445a');sky.addColorStop(1,'#172a32');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#263c35';ctx.fillRect(0,horizon,W,H-horizon);
-ctx.fillStyle='#343b48';ctx.beginPath();ctx.moveTo(W/2-roadW*.25,horizon);ctx.lineTo(W/2+roadW*.25,horizon);ctx.lineTo(W/2+roadW*.58,H);ctx.lineTo(W/2-roadW*.58,H);ctx.closePath();ctx.fill();
-ctx.strokeStyle='#e7e5d0';ctx.lineWidth=4;
-for(let i=0;i<2;i++){let top=W/2+(i-.5)*roadW*.167,bottom=W/2+(i-.5)*roadW*.386;ctx.beginPath();ctx.moveTo(top,horizon);ctx.lineTo(bottom,H);ctx.stroke()}
-ctx.strokeStyle='#e5c76a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W/2-roadW*.25,horizon);ctx.lineTo(W/2-roadW*.58,H);ctx.moveTo(W/2+roadW*.25,horizon);ctx.lineTo(W/2+roadW*.58,H);ctx.stroke();
-for(let i=0;i<12;i++){let t=((i/12+roadOffset)%1),y=horizon+(H-horizon)*t*t;let x1=W/2-roadW*(.25+.33*t*t),x2=W/2+roadW*(.25+.33*t*t);ctx.fillStyle=i%2?'#f5f0d7':'#bd4a3e';ctx.fillRect(x1-5,y,10,Math.max(3,3+t*7));ctx.fillRect(x2-5,y,10,Math.max(3,3+t*7))}
-for(const o of objects){let t=(o.y-horizon)/(H-horizon),x=laneX(o.lane),scale=.35+t*.8;if(o.type==='car')car(x,o.y,35*scale,62*scale,o.color);else{ctx.fillStyle='#ffd84f';ctx.beginPath();ctx.arc(x,o.y,10*scale,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff4a8';ctx.beginPath();ctx.arc(x-3*scale,o.y-3*scale,3*scale,0,Math.PI*2);ctx.fill()}}
-car(playerX,H*.82,48,82,'#e84c42',true);
-}
-function spawnObject(){let l=Math.floor(Math.random()*3);let coin=Math.random()<.36;objects.push({lane:l,y:H*.18,type:coin?'coin':'car',color:['#328bd2','#e1a33a','#8e68c9','#39a77c'][Math.floor(Math.random()*4)]})}
-function endGame(){running=false;best=Math.max(best,Math.floor(score));localStorage.setItem('speedRoadBest',best);bestEl.textContent=best;titleEl.textContent='انتهت اللعبة!';descEl.textContent='نتيجتك '+Math.floor(score)+' نقطة، وجمعت '+coins+' عملة. جرّب مرة ثانية وحاول تحطم رقمك!';startBtn.textContent='العب مرة ثانية';overlay.style.display='flex'}
-function loop(ts){if(!running)return;let dt=Math.min((ts-last)/1000,.04);last=ts;score+=dt*10;speed=330+Math.min(score*1.3,260);spawn+=dt;roadOffset=(roadOffset+dt*speed/Math.max(H,1))%1;if(spawn>Math.max(.48,1.05-score/500)){spawn=0;spawnObject()}
-playerX+=(targetX-playerX)*Math.min(1,dt*14);
-for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.y+=speed*dt;if(o.lane===lane&&Math.abs(o.y-H*.82)<43){if(o.type==='car'){endGame();return}else{coins++;coinsEl.textContent=coins;o.y=-999}}
-if(o.y>H+60)objects.splice(i,1)}
-scoreEl.textContent=Math.floor(score);draw();requestAnimationFrame(loop)}
-function begin(){lane=1;objects=[];score=0;coins=0;spawn=0;speed=330;playerX=laneX(1);targetX=playerX;scoreEl.textContent='0';coinsEl.textContent='0';overlay.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
-document.getElementById('left').addEventListener('click',()=>move(lane-1));
-document.getElementById('right').addEventListener('click',()=>move(lane+1));
-document.getElementById('middle').addEventListener('click',()=>move(1));
-canvas.addEventListener('touchstart',e=>{swipeX=e.changedTouches[0].clientX},{passive:true});
-canvas.addEventListener('touchend',e=>{if(swipeX===null)return;let dx=e.changedTouches[0].clientX-swipeX;if(Math.abs(dx)>24)move(lane+(dx<0?1:-1));swipeX=null},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(lane+1);if(e.key==='ArrowRight'||e.key==='d')move(lane-1);if(e.key==='ArrowUp'||e.key===' ')move(1);if(e.key==='Enter'&&!running)begin()});
-startBtn.addEventListener('click',begin);window.addEventListener('resize',resize);resize();draw();
-})();
+function spawnObj(){const l=Math.floor(Math.random()*3),coin=Math.random()<.42;let mesh;if(coin){mesh=new THREE.Mesh(new THREE.TorusGeometry(.48,.14,10,20),mat(0xffd23f,.25,.65));mesh.rotation.x=Math.PI/2;mesh.position.set(laneX(l),1.25,-105)}else{mesh=buildCar([0x2689d7,0xe39a28,0x805ac7,0x299c73][Math.floor(Math.random()*4)]);mesh.position.set(laneX(l),0,-105)}scene.add(mesh);objects.push({mesh,lane:l,type:coin?'coin':'car'})}
+function clearObjects(){for(const o of objects)scene.remove(o.mesh);objects=[]}
+function endGame(){running=false;best=Math.max(best,Math.floor(score));localStorage.setItem('speedRoad3DBest',best);bestEl.textContent=best;$('title').textContent='انتهت اللعبة!';$('desc').textContent='نتيجتك '+Math.floor(score)+' نقطة، وجمعت '+coins+' عملة. حاول مرة ثانية وحطم رقمك!';$('start').textContent='العب مرة ثانية';overlay.style.display='flex'}
+function reset(){clearObjects();lane=1;targetX=0;player.position.x=0;score=0;coins=0;speed=27;spawn=0;scoreEl.textContent='0';coinsEl.textContent='0';overlay.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
+function loop(ts){if(!running)return;const dt=Math.min((ts-last)/1000,.04);last=ts;score+=dt*10;speed=27+Math.min(score*.055,20);spawn+=dt;if(spawn>Math.max(.58,1.12-score/650)){spawn=0;spawnObj()}
+ player.position.x+=(targetX-player.position.x)*Math.min(1,dt*10);player.rotation.z=(targetX-player.position.x)*-.035;
+ for(const d of roadLines){d.position.z+=speed*dt;if(d.position.z>12)d.position.z-=216}
+ for(const t of decor){t.position.z+=speed*dt;if(t.position.z>18)t.position.z-=218}
+ for(let i=objects.length-1;i>=0;i--){const o=objects[i];o.mesh.position.z+=speed*dt;if(o.type==='coin')o.mesh.rotation.z+=dt*2.7;
+ if(o.lane===lane&&Math.abs(o.mesh.position.z-7)<2.05){if(o.type==='car'){endGame();return}else{coins++;coinsEl.textContent=coins;o.mesh.position.z=30;scene.remove(o.mesh);objects.splice(i,1);continue}}
+ if(o.mesh.position.z>17){scene.remove(o.mesh);objects.splice(i,1)}}
+ scoreEl.textContent=Math.floor(score);renderer.render(scene,camera);requestAnimationFrame(loop)}
+$('left').onclick=()=>move(lane-1);$('right').onclick=()=>move(lane+1);$('middle').onclick=()=>move(1);$('start').onclick=reset;
+canvas.addEventListener('touchstart',e=>{swipeX=e.changedTouches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(swipeX===null)return;const dx=e.changedTouches[0].clientX-swipeX;if(Math.abs(dx)>25)move(lane+(dx<0?1:-1));swipeX=null},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(lane+1);if(e.key==='ArrowRight'||e.key==='d')move(lane-1);if(e.key==='ArrowUp'||e.key===' ')move(1);if(e.key==='Enter'&&!running)reset()});
+window.addEventListener('resize',resize);
+try{init();renderer.render(scene,camera)}catch(e){$('loading').textContent='تعذر تشغيل العرض ثلاثي الأبعاد. تأكد من اتصال الإنترنت وتحديث المتصفح.';console.error(e)}
 </script>
 </body></html>
