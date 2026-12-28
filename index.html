@@ -73,7 +73,7 @@ function buildCar(color){
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.245,40),chrome);rim.rotation.z=Math.PI/2;rim.position.x=x*.005;pivot.add(rim);
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.255,32),dark);hub.rotation.z=Math.PI/2;hub.position.x=x*.01;pivot.add(hub);
  }
- for(const x of [-.52,.52]){box(g,.28,.13,.06,x,.7,1.59,lamp);box(g,.28,.13,.06,x,.7,-1.59,tail)}
+ for(const x of [-.52,.52]){box(g,.28,.13,.06,x,.7,-1.59,lamp);box(g,.28,.13,.06,x,.7,1.59,tail)}
  return g;
 }
 function createCityInstances(){
