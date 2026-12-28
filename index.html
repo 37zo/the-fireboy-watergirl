@@ -57,7 +57,19 @@ function buildCar(color){
  for(const x of [-.52,.52]){box(g,.28,.13,.06,x,.7,1.59,lamp);box(g,.28,.13,.06,x,.7,-1.59,tail)}
  return g;
 }
-function addTree(x,z,scale=1){const g=new THREE.Group();const trunk=mat(0x65432b,.95),leaves=mat(0x1d563c,.88);const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.7,7),trunk);t.position.y=.85;g.add(t);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.17,1.8,12),leaves);c.position.y=1.65+i*.65;c.castShadow=true;c.receiveShadow=true;g.add(c)}g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);decor.push(g)}
+function createTreeInstances(){
+ const trunkMat=mat(0x65432b,.95),leafMat=mat(0x1d563c,.88);
+ const trunkGeo=new THREE.CylinderGeometry(.13,.2,1.7,7);trunkGeo.translate(0,.85,0);
+ const coneGeos=[0,1,2].map(i=>{const g=new THREE.ConeGeometry(1.05-i*.17,1.8,12);g.translate(0,1.65+i*.65,0);return g});
+ const records=[];
+ for(let i=0;i<42;i++){records.push({x:-9-(i%3)*1.5,z:10-i*5.2,scale:.8+(i%4)*.12});records.push({x:9+(i%2)*1.8,z:8-i*5.2,scale:.85+(i%3)*.13})}
+ const trunkMesh=new THREE.InstancedMesh(trunkGeo,trunkMat,records.length);trunkMesh.castShadow=true;trunkMesh.receiveShadow=true;scene.add(trunkMesh);
+ const leafMeshes=coneGeos.map(geo=>{const mesh=new THREE.InstancedMesh(geo,leafMat,records.length);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh});
+ const dummy=new THREE.Object3D();
+ for(let i=0;i<records.length;i++){const r=records[i];dummy.position.set(r.x,0,r.z);dummy.scale.setScalar(r.scale);dummy.updateMatrix();trunkMesh.setMatrixAt(i,dummy.matrix);for(const mesh of leafMeshes)mesh.setMatrixAt(i,dummy.matrix)}
+ trunkMesh.instanceMatrix.needsUpdate=true;for(const mesh of leafMeshes)mesh.instanceMatrix.needsUpdate=true;
+ decor.push({records,trunkMesh,leafMeshes,dummy});
+}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9ed);scene.fog=new THREE.Fog(0x91c9ed,55,180);
  camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,250);camera.position.set(0,7.8,13.8);camera.lookAt(0,1,-13);
@@ -73,7 +85,7 @@ function init(){
  for(const x of [-1.625,1.625])for(let i=0;i<18;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.075,.03,4.2),dash);d.position.set(x,.03,-i*12);scene.add(d);roadLines.push(d)}
  const shoulder=mat(0x9a9a82);for(const x of [-6.4,6.4]){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,220),shoulder);s.position.set(x,-.02,-85);scene.add(s)}
  const streakMat=new THREE.MeshBasicMaterial({color:0xc9eaff,transparent:true,opacity:.23});const streakGeo=new THREE.BoxGeometry(.025,.025,3.8);const streaks=new THREE.InstancedMesh(streakGeo,streakMat,34);const sd=new THREE.Object3D();for(let i=0;i<34;i++){const side=i%2?1:-1;sd.position.set(side*(5.8+(i%5)*.24),.12,-(i*6.4));sd.scale.set(1,1,.45+(i%4)*.25);sd.updateMatrix();streaks.setMatrixAt(i,sd.matrix)}streaks.instanceMatrix.needsUpdate=true;scene.add(streaks);
- for(let i=0;i<42;i++){const z=10-i*5.2;addTree(-9-(i%3)*1.5,z,.8+(i%4)*.12);addTree(9+(i%2)*1.8,z-2,.85+(i%3)*.13)}
+ createTreeInstances();
  player=buildCar(0xc91e25);player.rotation.y=0;player.position.set(0,0,7);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
  $('loading').style.display='none';resize();
 }
@@ -87,7 +99,7 @@ function reset(){clearObjects();lane=1;targetX=0;player.position.x=0;score=0;coi
 function loop(ts){if(!running)return;const dt=Math.min((ts-last)/1000,.04);last=ts;score+=dt*10;speed=27+Math.min(score*.055,20);spawn+=dt;if(spawn>Math.max(.58,1.12-score/650)){spawn=0;spawnObj()}
  player.position.x+=(targetX-player.position.x)*Math.min(1,dt*10);player.position.y=.018+Math.sin(ts*.012)*.018;player.rotation.z=(targetX-player.position.x)*-.035;for(let wi=0;wi<player.userData.wheels.length;wi++){const w=player.userData.wheels[wi];w.rotation.x+=speed*dt/.36;w.position.y=w.userData.baseY+Math.sin(ts*.014+wi*1.7)*.025;}
  for(const d of roadLines){d.position.z+=speed*dt;if(d.position.z>12)d.position.z-=216}for(let si=0;si<34;si++){const m=new THREE.Matrix4();streaks.getMatrixAt(si,m);const p=new THREE.Vector3().setFromMatrixPosition(m);p.z+=speed*dt*1.8;if(p.z>15)p.z=-205;const side=si%2?1:-1;p.x=side*(5.8+(si%5)*.24);m.setPosition(p);streaks.setMatrixAt(si,m)}streaks.instanceMatrix.needsUpdate=true;
- for(const t of decor){t.position.z+=speed*dt;if(t.position.z>18)t.position.z-=218}
+ for(const group of decor){for(let ti=0;ti<group.records.length;ti++){const r=group.records[ti];r.z+=speed*dt;if(r.z>18)r.z-=218;group.dummy.position.set(r.x,0,r.z);group.dummy.scale.setScalar(r.scale);group.dummy.updateMatrix();group.trunkMesh.setMatrixAt(ti,group.dummy.matrix);for(const mesh of group.leafMeshes)mesh.setMatrixAt(ti,group.dummy.matrix)}group.trunkMesh.instanceMatrix.needsUpdate=true;for(const mesh of group.leafMeshes)mesh.instanceMatrix.needsUpdate=true}
  for(let i=objects.length-1;i>=0;i--){const o=objects[i];o.mesh.position.z+=speed*(o.type==='car'?.58:1)*dt;if(o.type==='car'&&o.mesh.userData.wheels){for(let wi=0;wi<o.mesh.userData.wheels.length;wi++){const w=o.mesh.userData.wheels[wi];w.rotation.x+=speed*.58*dt/.36;w.position.y=w.userData.baseY+Math.sin(ts*.014+wi*1.7)*.018;}}if(o.type==='coin')o.mesh.rotation.z+=dt*2.7;
  if(o.lane===lane&&Math.abs(o.mesh.position.z-7)<2.05){if(o.type==='car'){endGame();return}else{coins++;coinsEl.textContent=coins;o.mesh.position.z=30;scene.remove(o.mesh);objects.splice(i,1);continue}}
  if(o.mesh.position.z>17){scene.remove(o.mesh);objects.splice(i,1)}}
