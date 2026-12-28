@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07111d">
-<title>طريق السرعة 3D</title>
+<title>طريق السرعة — جودة فائقة</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#fff;font-family:system-ui,-apple-system,Arial;touch-action:none}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -23,11 +23,11 @@ h1{font-size:34px;margin:0 0 8px;color:#ffd45c}p{color:#c6d3e2;line-height:1.8;m
 </style>
 </head>
 <body>
-<div id="loading">جاري تجهيز الطريق ثلاثي الأبعاد…</div>
+<div id="loading">جاري تجهيز الجودة فائقة التفاصيل…</div>
 <canvas id="scene"></canvas>
 <div class="hud"><div class="pill">🏁 <span id="score">0</span></div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">🏆 <span id="best">0</span></div></div>
 <div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="middle">●</button><button class="ctrl" id="right">▶</button></div>
-<div id="overlay"><div class="panel"><h1 id="title">طريق السرعة 3D</h1><p id="desc">قد سيارتك على طريق ثلاثي الأبعاد بثلاثة مسارات. تفادَ السيارات واجمع العملات وحاول تحطم رقمك القياسي!</p><button id="start">ابدأ اللعب</button><div class="small">استخدم الأزرار أو اسحب يمينًا ويسارًا</div></div></div>
+<div id="overlay"><div class="panel"><h1 id="title">طريق السرعة — جودة فائقة</h1><p id="desc">رسوم ثلاثية الأبعاد محسّنة، انعكاسات ولمعان وظلال وتفاصيل أكثر للسيارات والطريق. تفادَ السيارات واجمع العملات!</p><button id="start">ابدأ اللعب</button><div class="small">استخدم الأزرار أو اسحب يمينًا ويسارًا</div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
@@ -38,30 +38,39 @@ const laneX=n=>(n-1)*3.25;
 function mat(color,roughness=.7,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
 function buildCar(color){
- const g=new THREE.Group(),body=mat(color,.32,.28),glass=mat(0x9bc7df,.2,.4),dark=mat(0x101722),rubber=mat(0x080a0d),lamp=mat(0xffedb0,.25),tail=mat(0xff241c,.3);
+ const g=new THREE.Group(),body=mat(color,.24,.55),glass=new THREE.MeshPhysicalMaterial({color:0x8dbbd1,roughness:.12,metalness:.25,transparent:true,opacity:.88,clearcoat:1}),dark=mat(0x101722,.35,.3),rubber=mat(0x080a0d,.95),lamp=new THREE.MeshStandardMaterial({color:0xffedb0,emissive:0xffc45b,emissiveIntensity:1.4}),tail=new THREE.MeshStandardMaterial({color:0xff241c,emissive:0xff1008,emissiveIntensity:1.2}),chrome=mat(0xbac7d2,.2,.9);
  box(g,1.65,.48,3.15,0,.62,0,body);
  box(g,1.35,.55,1.55,0,1.05,-.28,body);
  box(g,1.18,.43,1.3,0,1.12,-.28,glass);
+ box(g,1.42,.09,.12,0,1.39,-.98,dark);
+ box(g,1.45,.12,.08,0,.42,1.59,chrome);
+ box(g,1.12,.22,.07,0,.49,1.64,dark);
+ box(g,1.45,.1,.12,0,1.08,-1.55,body);
  box(g,1.52,.16,.68,0,.87,1.15,body);
- for(const x of [-.88,.88])for(const z of [-.98,.98]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.39,z);g.add(w)}
+ for(const x of [-.88,.88])for(const z of [-.98,.98]){
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.23,28),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.39,z);w.castShadow=true;g.add(w);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.245,24),chrome);rim.rotation.z=Math.PI/2;rim.position.set(x*1.005,.39,z);g.add(rim);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.255,16),dark);hub.rotation.z=Math.PI/2;hub.position.set(x*1.01,.39,z);g.add(hub);
+ }
  for(const x of [-.52,.52]){box(g,.28,.13,.06,x,.7,1.59,lamp);box(g,.28,.13,.06,x,.7,-1.59,tail)}
  return g;
 }
-function addTree(x,z,scale=1){const g=new THREE.Group();const trunk=mat(0x65432b),leaves=mat(0x1d563c);const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.7,7),trunk);t.position.y=.85;g.add(t);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.17,1.8,7),leaves);c.position.y=1.65+i*.65;g.add(c)}g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);decor.push(g)}
+function addTree(x,z,scale=1){const g=new THREE.Group();const trunk=mat(0x65432b,.95),leaves=mat(0x1d563c,.88);const t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.7,7),trunk);t.position.y=.85;g.add(t);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.17,1.8,12),leaves);c.position.y=1.65+i*.65;c.castShadow=true;c.receiveShadow=true;g.add(c)}g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);decor.push(g)}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9ed);scene.fog=new THREE.Fog(0x91c9ed,55,180);
  camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,250);camera.position.set(0,7.8,13.8);camera.lookAt(0,1,-13);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;
  scene.add(new THREE.HemisphereLight(0xdff3ff,0x59614a,2));
- const sun=new THREE.DirectionalLight(0xfff0d4,2.1);sun.position.set(-12,25,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,240),mat(0x53784b));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-85);ground.receiveShadow=true;scene.add(ground);
- const asphalt=mat(0x343b45),edge=mat(0xd9d3bb),dash=mat(0xf4f0dc),yellow=mat(0xe5bd4b);
- const road=new THREE.Mesh(new THREE.PlaneGeometry(11,220),asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,0,-85);road.receiveShadow=true;scene.add(road);
+ const sun=new THREE.DirectionalLight(0xfff0d4,2.1);sun.position.set(-12,25,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.bias=-0.00015;scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,240),mat(0x496d43,.96));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-85);ground.receiveShadow=true;scene.add(ground);
+ const asphalt=mat(0x292f38,.94),edge=mat(0xd9d3bb,.85),dash=mat(0xf4f0dc,.82),yellow=mat(0xe5bd4b,.72);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(11,220,1,80),asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,0,-85);road.receiveShadow=true;scene.add(road);
+ const shoulderStripe=mat(0xf1eee2,.8);for(let z=-190;z<20;z+=8){for(const x of [-5.62,5.62]){const reflector=new THREE.Mesh(new THREE.BoxGeometry(.12,.06,.65),shoulderStripe);reflector.position.set(x,.07,z);scene.add(reflector)}}
  for(const x of [-5.45,5.45]){const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,220),yellow);line.position.set(x,.025,-85);scene.add(line)}
  for(const x of [-1.625,1.625])for(let i=0;i<18;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.075,.03,4.2),dash);d.position.set(x,.03,-i*12);scene.add(d);roadLines.push(d)}
  const shoulder=mat(0x9a9a82);for(const x of [-6.4,6.4]){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,220),shoulder);s.position.set(x,-.02,-85);scene.add(s)}
  for(let i=0;i<42;i++){const z=10-i*5.2;addTree(-9-(i%3)*1.5,z,.8+(i%4)*.12);addTree(9+(i%2)*1.8,z-2,.85+(i%3)*.13)}
- player=buildCar(0xe33b31);player.position.set(0,0,7);player.castShadow=true;scene.add(player);
+ player=buildCar(0xc91e25);player.position.set(0,0,7);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
  $('loading').style.display='none';resize();
 }
 function sixty(){return 60}
