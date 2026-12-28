@@ -27,7 +27,7 @@ h1{font-size:34px;margin:0 0 8px;color:#ffd45c}p{color:#c6d3e2;line-height:1.8;m
 
 <div id="overlay"><div class="panel"><h1 id="title">طريق السرعة — جودة فائقة</h1><p id="desc">رسوم ثلاثية الأبعاد محسّنة، انعكاسات ولمعان وظلال وتفاصيل أكثر للسيارات والطريق. تفادَ السيارات واجمع العملات!</p><button id="start">ابدأ اللعب</button><div class="small">اسحب بإصبعك يمينًا أو يسارًا لتغيير المسار</div></div></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),scoreEl=$('score'),coinsEl=$('coins'),bestEl=$('best'),overlay=$('overlay');
 let renderer,scene,camera,player,roadLines=[],objects=[],decor=[],running=false,lane=1,targetX=0,score=0,coins=0,best=Number(localStorage.getItem('speedRoad3DBest')||0),speed=27,last=0,spawn=0,swipeX=null,roadMat;
@@ -96,6 +96,8 @@ canvas.addEventListener('pointercancel',()=>{dragStartX=null;},{passive:true});
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!running)reset()});
 window.addEventListener('resize',resize);
-try{init();renderer.render(scene,camera)}catch(e){$('loading').textContent='تعذر تشغيل العرض ثلاثي الأبعاد. تأكد من اتصال الإنترنت وتحديث المتصفح.';console.error(e)}
+try{init();renderer.render(scene,camera)}catch(e){$('loading').textContent='تعذر تشغيل اللعبة: '+(e?.message||'خطأ غير معروف');console.error(e)}
+window.addEventListener('error',e=>{$('loading').style.display='grid';$('loading').textContent='تعذر تحميل اللعبة. حدّث الصفحة أو تحقق من الاتصال.';});
+window.addEventListener('unhandledrejection',e=>{$('loading').style.display='grid';$('loading').textContent='تعذر تحميل محرك اللعبة ثلاثي الأبعاد. تحقق من الاتصال.';});
 </script>
 </body></html>
