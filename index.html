@@ -91,7 +91,7 @@ $('start').onclick=reset;
 // تحكم بالسحب فقط — بدون أزرار توجيه
 let dragStartX=null;
 canvas.addEventListener('pointerdown',e=>{if(!running)return;dragStartX=e.clientX;},{passive:true});
-canvas.addEventListener('pointerup',e=>{if(!running||dragStartX===null)return;const dx=e.clientX-dragStartX;dragStartX=null;if(Math.abs(dx)>24)move(lane+(dx<0?1:-1));},{passive:true});
+canvas.addEventListener('pointerup',e=>{if(!running||dragStartX===null)return;const dx=e.clientX-dragStartX;dragStartX=null;if(Math.abs(dx)>24){if(dx>0){move(lane+1)}else{move(lane-1)}}},{passive:true});
 canvas.addEventListener('pointercancel',()=>{dragStartX=null;},{passive:true});
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!running)reset()});
