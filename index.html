@@ -68,7 +68,7 @@ function init(){
  for(const x of [-1.625,1.625])for(let i=0;i<18;i++){const d=new THREE.Mesh(new THREE.BoxGeometry(.075,.03,4.2),dash);d.position.set(x,.03,-i*12);scene.add(d);roadLines.push(d)}
  const shoulder=mat(0x9a9a82);for(const x of [-6.4,6.4]){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,220),shoulder);s.position.set(x,-.02,-85);scene.add(s)}
  for(let i=0;i<42;i++){const z=10-i*5.2;addTree(-9-(i%3)*1.5,z,.8+(i%4)*.12);addTree(9+(i%2)*1.8,z-2,.85+(i%3)*.13)}
- player=buildCar(0xc91e25);player.rotation.y=Math.PI;player.position.set(0,0,7);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
+ player=buildCar(0xc91e25);player.rotation.y=0;player.position.set(0,0,7);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(player);
  $('loading').style.display='none';resize();
 }
 function sixty(){return 60}
