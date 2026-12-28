@@ -36,14 +36,16 @@ let THREE;
 try {
  THREE = await Promise.race([
   Promise.any([
-   import('https://unpkg.com/three@0.160.0/build/three.module.js'),
-   import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
+   import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),
+   import('https://esm.sh/three@0.160.0'),
+   import('https://unpkg.com/three@0.160.0/build/three.module.js')
   ]),
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة تحميل محرك 3D')),14000))
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة تحميل محرك 3D')),25000))
  ]);
 } catch(e) {
  const l=document.getElementById('loading');
- l.textContent='تعذر تحميل محرك اللعبة. تحقق من الاتصال ثم أعد فتح الصفحة.';
+ l.textContent='فشل تحميل محرك 3D: '+(e?.message||'تحقق من اتصال الإنترنت');
+ console.error('Three.js import failed',e);
  throw e;
 }
 const $=id=>document.getElementById(id);
